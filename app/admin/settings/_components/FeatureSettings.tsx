@@ -20,9 +20,12 @@ import {
 } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { toProperCase } from "@/lib/utils";
 import { Business, Settings } from "@/schema";
 import { Pencil, Save, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
+import { FaStripe } from "react-icons/fa6";
 import { toast } from "sonner";
 
 export default function FeatureSettings({ business }: { business: Business }) {
@@ -37,17 +40,29 @@ export default function FeatureSettings({ business }: { business: Business }) {
     is_pos_enabled,
     is_reservations_enabled,
     is_bill_splitting_enabled,
+    payment_provider,
+    payment_account_id,
+    is_payment_charges_enabled,
+    is_payment_details_submitted,
   } = settings;
+
+  const isPaymentPlatformConfigured =
+    Boolean(payment_provider) &&
+    Boolean(payment_account_id) &&
+    is_payment_charges_enabled &&
+    is_payment_details_submitted;
 
   // Patron features
   const [isCustomerAccountsEnabled, setIsCustomerAccountsEnabled] = useState(
-    is_customer_accounts_enabled,
+    is_customer_accounts_enabled && isPaymentPlatformConfigured,
   );
-  const [isRewardsEnabled, setIsRewardsEnabled] = useState(is_rewards_enabled);
+  const [isRewardsEnabled, setIsRewardsEnabled] = useState(
+    is_rewards_enabled && isPaymentPlatformConfigured,
+  );
 
   // Ordering features
   const [isOnlineOrderingEnabled, setIsOnlineOrderingEnabled] = useState(
-    is_online_ordering_enabled,
+    is_online_ordering_enabled && isPaymentPlatformConfigured,
   );
   const [isScheduledOrderingEnabled, setIsScheduledOrderingEnabled] = useState(
     is_scheduled_ordering_enabled,
@@ -151,11 +166,17 @@ export default function FeatureSettings({ business }: { business: Business }) {
           {/* Patrons */}
           <FieldGroup>
             <h3 className="font-secondary text-xl">Patrons</h3>
-            <p>Supported languages</p>
+            {/* TODO: Add supported languages (i.e., English, Spanish, etc.) */}
+            {/* <p>Supported languages</p> */}
             <FieldLabel htmlFor="is_customer_accounts_enabled">
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldTitle>Customer accounts</FieldTitle>
+                  <FieldTitle>
+                    Customer accounts{" "}
+                    {!isPaymentPlatformConfigured && (
+                      <InfoTooltip text="A payment platform must be configured." />
+                    )}
+                  </FieldTitle>
                   <FieldDescription>
                     Allow customers to create accounts.
                   </FieldDescription>
@@ -164,14 +185,21 @@ export default function FeatureSettings({ business }: { business: Business }) {
                   id="is_customer_accounts_enabled"
                   checked={isCustomerAccountsEnabled}
                   onCheckedChange={setIsCustomerAccountsEnabled}
-                  disabled={!isEditing || isLoading}
+                  disabled={
+                    !isEditing || isLoading || !isPaymentPlatformConfigured
+                  }
                 />
               </Field>
             </FieldLabel>
             <FieldLabel htmlFor="is_rewards_enabled">
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldTitle>Rewards</FieldTitle>
+                  <FieldTitle>
+                    Rewards{" "}
+                    {!isPaymentPlatformConfigured && (
+                      <InfoTooltip text="A payment platform must be configured." />
+                    )}
+                  </FieldTitle>
                   <FieldDescription>
                     Allow customers to earn rewards for their purchases.
                   </FieldDescription>
@@ -181,7 +209,10 @@ export default function FeatureSettings({ business }: { business: Business }) {
                   checked={isRewardsEnabled}
                   onCheckedChange={setIsRewardsEnabled}
                   disabled={
-                    !isEditing || isLoading || !isCustomerAccountsEnabled
+                    !isEditing ||
+                    isLoading ||
+                    !isCustomerAccountsEnabled ||
+                    !isPaymentPlatformConfigured
                   }
                 />
               </Field>
@@ -191,12 +222,24 @@ export default function FeatureSettings({ business }: { business: Business }) {
           {/* Ordering */}
           <FieldGroup>
             <h3 className="font-secondary text-xl">Ordering</h3>
+            {!isPaymentPlatformConfigured && (
+              <span className="flex flex-col justify-center items-center border border-dashed border-input rounded-md p-3 text-center bg-muted text-muted-foreground">
+                <FaStripe className="size-14" />
+                <Link href="/admin/billing" className="hover:underline">
+                  Click here to set up your payment platform.
+                </Link>
+              </span>
+            )}
             <FieldLabel htmlFor="is_online_ordering_enabled">
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldTitle>
                     Online ordering{" "}
-                    <InfoTooltip text="Menu page must be enabled." />
+                    <InfoTooltip
+                      text={
+                        "A payment platform must be configured.\nA menu page must be enabled."
+                      }
+                    />
                   </FieldTitle>
                   <FieldDescription>
                     Allow customers to order ahead of time.
@@ -206,7 +249,12 @@ export default function FeatureSettings({ business }: { business: Business }) {
                   id="is_online_ordering_enabled"
                   checked={isOnlineOrderingEnabled}
                   onCheckedChange={setIsOnlineOrderingEnabled}
-                  disabled={!isEditing || isLoading || !is_menu_page_enabled}
+                  disabled={
+                    !isEditing ||
+                    isLoading ||
+                    !is_menu_page_enabled ||
+                    !isPaymentPlatformConfigured
+                  }
                 />
               </Field>
             </FieldLabel>

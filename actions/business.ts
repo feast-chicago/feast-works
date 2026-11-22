@@ -1,8 +1,10 @@
 "use server";
 
+import { stripe } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 import { Business, StorageItem } from "@/schema";
 import { unstable_cache } from "next/cache";
+import { redirect } from "next/navigation";
 
 async function fetchFromSupabase(id: string): Promise<Business> {
   const { data, error } = await supabase()
@@ -21,6 +23,64 @@ const fetchBusinessCached = unstable_cache(fetchFromSupabase, ["business"], {
   revalidate: 3600,
   tags: ["business"],
 });
+
+export async function handleStripe(
+  business: Business,
+  operation: "create" | "read" | "update" | "delete",
+) {
+  const { email, id, name, settings } = business;
+  const { payment_account_id } = settings;
+  const website = process.env.WEBSITE_URL!;
+
+  let accountId = payment_account_id;
+
+  // Fetch the business' settings to perform an operation with it.
+  const data = await fetchFromSupabase(id);
+
+  // https://docs.stripe.com/api/v2/core/accounts?lang=node
+  if (operation === "create") {
+    const account = await stripe.v2.core.accounts.create({
+      contact_email: email,
+      display_name: name,
+    });
+
+    accountId = account.id;
+
+    // Update the business' settings with the new Stripe ID.
+    await supabase()
+      .from("businesses")
+      .update({
+        settings: {
+          ...data.settings,
+          payment_account_id: accountId,
+        },
+      })
+      .eq("id", id);
+
+    const link = await stripe.accountLinks.create({
+      account: accountId,
+      type: "account_onboarding",
+      refresh_url: `${website}/admin/billing?refresh=true`,
+      return_url: `${website}/admin/billing?return=true`,
+    });
+    redirect(link.url);
+  } else if (operation === "delete") {
+    if (!accountId) return;
+
+    await stripe.v2.core.accounts.close(accountId);
+
+    // Update the business' settings to remove the Stripe ID.
+    await supabase()
+      .from("businesses")
+      .update({
+        settings: {
+          ...data.settings,
+          payment_account_id: null,
+        },
+      })
+      .eq("id", id);
+  }
+}
 
 export async function getBusiness(id: string): Promise<Business> {
   // In development, skip the cache entirely so changes show up immediately.
