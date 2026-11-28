@@ -113,7 +113,7 @@ export const Logo = () => {
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black"
     >
       <Image
-        src="/logo_square.png"
+        src="/icon_full.png"
         alt="Logo"
         width={LOGO_SIZE}
         height={LOGO_SIZE}
@@ -135,7 +135,7 @@ export const LogoIcon = () => {
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black"
     >
       <Image
-        src="/logo_square.png"
+        src="/icon_full.png"
         alt="Logo"
         width={LOGO_SIZE}
         height={LOGO_SIZE}
