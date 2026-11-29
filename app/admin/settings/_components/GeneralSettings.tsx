@@ -32,13 +32,23 @@ export default function GeneralSettings({ business }: { business: Business }) {
   const [phone, setPhone] = useState(formatPhoneNumberAsString(business.phone));
   const [email, setEmail] = useState(business.email);
 
-  const { formatted_address } = business.business_address[0];
+  const { formatted_address } = business.business_addresses[0].location_address;
   const [address, setAddress] = useState(formatted_address);
   const [addressObject, setAddressObject] = useState<Address[]>(
-    business.business_address,
+    business.business_addresses.map((address) => address.location_address),
   );
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const weekdays = [
+    { name: "Sunday", abbreviation: "Su" },
+    { name: "Monday", abbreviation: "M" },
+    { name: "Tuesday", abbreviation: "Tu" },
+    { name: "Wednesday", abbreviation: "W" },
+    { name: "Thursday", abbreviation: "Th" },
+    { name: "Friday", abbreviation: "F" },
+    { name: "Saturday", abbreviation: "Sa" },
+  ];
 
   function formatPhoneNumberAsString(value: string | number): string {
     // Strip everything that isn't a digit
@@ -201,10 +211,21 @@ export default function GeneralSettings({ business }: { business: Business }) {
               <AddressPicker
                 input={address}
                 setInput={setAddress}
-                object={addressObject}
                 setObject={setAddressObject}
                 disabled={!isEditing || isLoading}
               />
+            </Field>
+
+            {/* Hours */}
+            <Field>
+              <FieldLabel htmlFor="hours">Hours</FieldLabel>
+              <span className="w-full flex gap-2">
+                {weekdays.map((day, i) => (
+                  <Button key={i} variant="outline" className="flex-1">
+                    {day.abbreviation}
+                  </Button>
+                ))}
+              </span>
             </Field>
 
             {/* Phone & Email */}

@@ -16,13 +16,11 @@ import { Dispatch, SetStateAction, useEffect, useState } from "react";
 export default function AddressPicker({
   input,
   setInput,
-  object,
   setObject,
   disabled,
 }: {
   input: string;
   setInput: Dispatch<SetStateAction<string>>;
-  object: Address[];
   setObject: Dispatch<SetStateAction<Address[]>>;
   disabled: boolean;
 }) {

@@ -22,33 +22,18 @@ const AddressSchema = z.object({
   formatted_address: z.string().min(1),
 });
 
+const BusinessAddressSchema = z.object({
+  location_id: z.number().int(),
+  location_nickname: z.string(),
+  location_address: AddressSchema,
+});
+
 const AdminSchema = z.object({
   first_name: z.string().min(1),
   last_name: z.string().min(1),
   phone: z.number().int().positive(),
   email: z.email(),
 });
-
-const SettingsSchema = z.object({
-  is_menu_page_enabled: z.boolean(),
-  is_online_ordering_enabled: z.boolean(),
-  is_scheduled_ordering_enabled: z.boolean(),
-  is_group_ordering_enabled: z.boolean(),
-  is_pos_enabled: z.boolean(),
-  is_reservations_enabled: z.boolean(),
-  is_bill_splitting_enabled: z.boolean(),
-  is_customer_accounts_enabled: z.boolean(),
-  is_rewards_enabled: z.boolean(),
-  is_shop_page_enabled: z.boolean(),
-  is_catering_enabled: z.boolean(),
-  // For Payment integration functionality
-  payment_provider: z.enum(["stripe", "square", "paypal"]).nullable(),
-  payment_account_id: z.string().nullable(),
-  is_payment_charges_enabled: z.boolean(),
-  is_payment_details_submitted: z.boolean(),
-});
-
-const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 
 const GoogleFilesSchema = z.object({
   "100": z.string().nullable(),
@@ -81,6 +66,59 @@ const GoogleFontSchema = z.object({
   category: z.string().min(1),
   kind: z.string().min(1),
   menu: z.string().min(1),
+});
+
+const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+
+const SettingsSchema = z.object({
+  is_menu_page_enabled: z.boolean(),
+  is_online_ordering_enabled: z.boolean(),
+  online_order_minimum: z.number().nonnegative().multipleOf(0.01),
+  is_scheduled_ordering_enabled: z.boolean(),
+  is_group_ordering_enabled: z.boolean(),
+  is_pos_enabled: z.boolean(),
+  is_reservations_enabled: z.boolean(),
+  is_bill_splitting_enabled: z.boolean(),
+  is_customer_accounts_enabled: z.boolean(),
+  is_rewards_enabled: z.boolean(),
+  is_shop_page_enabled: z.boolean(),
+  is_catering_enabled: z.boolean(),
+  // For Payment integration functionality
+  payment_provider: z.enum(["stripe", "square", "paypal"]).nullable(),
+  payment_account_id: z.string().nullable(),
+  is_payment_charges_enabled: z.boolean(),
+  is_payment_details_submitted: z.boolean(),
+});
+
+const TimeRangeSchema = z.object({
+  opens: z.number().int().min(0), // Minutes since midnight
+  closes: z.number().int().min(0), // If "closes" <= "opens", the business runs past midnight
+});
+
+const DayHoursSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("closed") }),
+  z.object({ status: z.literal("open_24_hours") }),
+  z.object({
+    status: z.literal("open"),
+    ranges: z.array(TimeRangeSchema).min(1),
+  }),
+]);
+
+const WeeklyHoursSchema = z
+  .object({
+    sun: DayHoursSchema,
+    mon: DayHoursSchema,
+    tue: DayHoursSchema,
+    wed: DayHoursSchema,
+    thu: DayHoursSchema,
+    fri: DayHoursSchema,
+    sat: DayHoursSchema,
+  })
+  .nullable();
+
+const BusinessHoursSchema = z.object({
+  location_id: z.number().int(),
+  location_hours: WeeklyHoursSchema,
 });
 
 export const ThemeSchema = z.object({
@@ -127,8 +165,10 @@ export const AnswersSchema = z.object({
     "Food truck",
     "Other",
   ]),
-  location_type: z.enum(["brick-and-mortar", "mobile", "hybrid", "multi-unit"]),
-  business_address: z.array(AddressSchema),
+  location_type: z.enum(["single-unit", "multi-unit", "mobile"]),
+  is_business_open: z.boolean(),
+  hours: z.array(BusinessHoursSchema),
+  business_addresses: z.array(BusinessAddressSchema),
   billing_address: AddressSchema,
   theme: ThemeSchema,
   admin: AdminSchema,
@@ -410,16 +450,6 @@ export const BusinessSchema = AnswersSchema.extend({
   created_at: z.date(),
   updated_at: z.date(),
   layout: SiteLayoutSchema,
-  // hours: z.object({
-  //   mon: z.array(z.array(z.int())).nullable(),
-  //   tue: z.array(z.array(z.int())).nullable(),
-  //   wed: z.array(z.array(z.int())).nullable(),
-  //   thu: z.array(z.array(z.int())).nullable(),
-  //   fri: z.array(z.array(z.int())).nullable(),
-  //   sat: z.array(z.array(z.int())).nullable(),
-  //   sun: z.array(z.array(z.int())).nullable(),
-  //   isBusinessOpen: z.boolean(),
-  // }),
   // seo_description: z.string(),
   // keywords: z.array(z.string()),
   // features
@@ -453,6 +483,8 @@ export type Address = z.infer<typeof AddressSchema>;
 export type Admin = z.infer<typeof AdminSchema>;
 export type Answers = z.infer<typeof AnswersSchema>;
 export type Business = z.infer<typeof BusinessSchema>;
+export type BusinessAddress = z.infer<typeof BusinessAddressSchema>;
+export type BusinessHours = z.infer<typeof BusinessHoursSchema>;
 export type BusinessMetadata = z.infer<typeof BusinessMetadataSchema>;
 export type FeastConfig = z.infer<typeof ConfigSchema>;
 export type GoogleFont = z.infer<typeof GoogleFontSchema>;

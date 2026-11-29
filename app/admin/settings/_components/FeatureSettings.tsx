@@ -18,6 +18,13 @@ import {
   FieldSet,
   FieldTitle,
 } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { toProperCase } from "@/lib/utils";
@@ -35,6 +42,7 @@ export default function FeatureSettings({ business }: { business: Business }) {
     is_customer_accounts_enabled,
     is_rewards_enabled,
     is_online_ordering_enabled,
+    online_order_minimum,
     is_scheduled_ordering_enabled,
     is_group_ordering_enabled,
     is_pos_enabled,
@@ -64,6 +72,9 @@ export default function FeatureSettings({ business }: { business: Business }) {
   const [isOnlineOrderingEnabled, setIsOnlineOrderingEnabled] = useState(
     is_online_ordering_enabled && isPaymentPlatformConfigured,
   );
+  const [onlineOrderMinimum, setOnlineOrderMinimum] = useState(
+    online_order_minimum.toFixed(2),
+  );
   const [isScheduledOrderingEnabled, setIsScheduledOrderingEnabled] = useState(
     is_scheduled_ordering_enabled,
   );
@@ -91,6 +102,7 @@ export default function FeatureSettings({ business }: { business: Business }) {
       is_customer_accounts_enabled: isCustomerAccountsEnabled,
       is_rewards_enabled: isRewardsEnabled,
       is_online_ordering_enabled: isOnlineOrderingEnabled,
+      online_order_minimum: parseFloat(onlineOrderMinimum),
       is_scheduled_ordering_enabled: isScheduledOrderingEnabled,
       is_group_ordering_enabled: isGroupOrderingEnabled,
       is_pos_enabled: isPosEnabled,
@@ -258,6 +270,42 @@ export default function FeatureSettings({ business }: { business: Business }) {
                 />
               </Field>
             </FieldLabel>
+
+            <Field>
+              <span className="flex flex-row justify-between">
+                <FieldLabel htmlFor="online-order-minimum">
+                  Online order minimum{" "}
+                  <InfoTooltip text="Online ordering must be enabled." />
+                </FieldLabel>
+                <InputGroup className="w-20 disabled:bg-muted">
+                  <InputGroupInput
+                    id="online-order-minimum"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="0.00"
+                    disabled={
+                      !isEditing || isLoading || !isOnlineOrderingEnabled
+                    }
+                    value={onlineOrderMinimum}
+                    onChange={(e) => {
+                      const { value } = e.target;
+                      if (/^\d{0,4}(\.\d{0,2})?$/.test(value))
+                        setOnlineOrderMinimum(value); // digits, one dot, 2 decimals
+                    }}
+                    onBlur={() =>
+                      setOnlineOrderMinimum(
+                        (parseFloat(onlineOrderMinimum) || 0).toFixed(2),
+                      )
+                    } // Ex: tidy "5" into "5.00"
+                  />
+                  <InputGroupAddon>
+                    <InputGroupText>$</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+              </span>
+            </Field>
+
             <FieldLabel htmlFor="is_scheduled_ordering_enabled">
               <Field orientation="horizontal">
                 <FieldContent>
