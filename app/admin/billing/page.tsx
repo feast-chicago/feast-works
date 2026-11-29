@@ -1,12 +1,16 @@
 import { getBusiness } from "@/actions/business";
-import { currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 import PaymentSetup from "./_components/PaymentSetup";
 
 export default async function BillingPage() {
-  const user = await currentUser();
-  if (!user) return null;
+  const { userId, sessionClaims } = await auth();
+  if (!userId) redirect("/sign-in");
 
-  const business = await getBusiness(user.publicMetadata.businesses[0].id);
+  const businesses = sessionClaims.metadata?.businesses;
+  if (!businesses) return;
+
+  const business = await getBusiness(businesses[0].id);
 
   return (
     <div className="flex flex-col gap-10">

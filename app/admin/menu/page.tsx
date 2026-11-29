@@ -1,4 +1,15 @@
-export default function MenuPage() {
+import { getBusiness } from "@/actions/business";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+
+export default async function MenuPage() {
+  const { userId, sessionClaims } = await auth();
+  if (!userId) redirect("/sign-in");
+
+  const businesses = sessionClaims.metadata?.businesses;
+  if (!businesses) return;
+
+  const business = await getBusiness(businesses[0].id);
   return (
     <div className="flex flex-col gap-10">
       <h1 className="font-secondary text-4xl">Menu & Promotions</h1>

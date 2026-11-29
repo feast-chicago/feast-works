@@ -117,6 +117,7 @@ export const Logo = () => {
         alt="Logo"
         width={LOGO_SIZE}
         height={LOGO_SIZE}
+        className="h-auto"
       />
       <motion.span
         initial={{ opacity: 0 }}
@@ -139,6 +140,7 @@ export const LogoIcon = () => {
         alt="Logo"
         width={LOGO_SIZE}
         height={LOGO_SIZE}
+        className="h-auto"
       />
     </a>
   );

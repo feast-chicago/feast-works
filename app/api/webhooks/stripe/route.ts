@@ -1,10 +1,16 @@
 import { getBusiness } from "@/actions/business";
 import { stripe } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
+import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
 export async function POST(request: NextRequest) {
+  const { userId } = await auth();
+
+  if (!userId)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const body = await request.text(); // Raw body, or the signature check fails
   const { id }: { id: string } = await request.json();
 

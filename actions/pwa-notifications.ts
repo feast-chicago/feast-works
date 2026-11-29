@@ -4,7 +4,7 @@ import * as webpush from "web-push";
 import type { PushSubscription } from "web-push";
 
 webpush.setVapidDetails(
-  "<mailto:hello@feast.works>",
+  "mailto:hello@feast.works",
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
   process.env.VAPID_PRIVATE_KEY!,
 );
@@ -36,7 +36,7 @@ export async function sendNotification(message: string) {
       JSON.stringify({
         title: "Test Notification",
         body: message,
-        icon: "/icon.png",
+        icon: "/icon_full.png",
       }),
     );
     return { success: true };

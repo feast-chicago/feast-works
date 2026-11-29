@@ -5,6 +5,7 @@ import {
   subscribeUser,
   unsubscribeUser,
 } from "@/actions/pwa-notifications";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -34,7 +35,7 @@ function PushNotificationManager() {
 
   async function registerServiceWorker() {
     const registration = await navigator.serviceWorker.register(
-      new URL("../lib/service-worker.js", import.meta.url),
+      "/service-worker.js",
       {
         scope: "/",
         updateViaCache: "none",
@@ -55,6 +56,7 @@ function PushNotificationManager() {
     setSubscription(sub);
     const serializedSub = JSON.parse(JSON.stringify(sub));
     await subscribeUser(serializedSub);
+    console.log("User successfully subscribed");
   }
 
   async function unsubscribeFromPush() {
@@ -92,7 +94,7 @@ function PushNotificationManager() {
       ) : (
         <>
           <p>You are not subscribed to push notifications.</p>
-          <button onClick={subscribeToPush}>Subscribe</button>
+          <Button onClick={subscribeToPush}>Subscribe</Button>
         </>
       )}
     </div>
@@ -112,25 +114,21 @@ function InstallPrompt() {
     return null; // Don't show install button if already installed
   }
   return (
-    <div>
-      <h3>Install App</h3>
-      <button>Add to Home Screen</button>
-      {isIOS && (
-        <p>
-          To install this app on your iOS device, tap the share button
-          <span role="img" aria-label="share icon">
-            {" "}
-            ⎋{" "}
-          </span>
-          and then "Add to Home Screen"
-          <span role="img" aria-label="plus icon">
-            {" "}
-            ➕{" "}
-          </span>
-          .
-        </p>
-      )}
-    </div>
+    isIOS && (
+      <p>
+        To install this app on your iOS device, tap the share button
+        <span role="img" aria-label="share icon">
+          {" "}
+          ⎋{" "}
+        </span>
+        and then "Add to Home Screen"
+        <span role="img" aria-label="plus icon">
+          {" "}
+          ➕{" "}
+        </span>
+        .
+      </p>
+    )
   );
 }
 

@@ -20,4 +20,10 @@ declare global {
     meta: unknown;
     clerk_trace_id: string;
   }
+
+  interface CustomJwtSessionClaims {
+    metadata?: {
+      businesses?: BusinessMetadata[];
+    };
+  }
 }

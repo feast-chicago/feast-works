@@ -3,10 +3,14 @@
 import { stripe } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 import { Business, StorageItem } from "@/schema";
+import { auth } from "@clerk/nextjs/server";
 import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 
 async function fetchFromSupabase(id: string): Promise<Business> {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
   const { data, error } = await supabase()
     .from("businesses")
     .select("*")
@@ -28,6 +32,9 @@ export async function handleStripe(
   business: Business,
   operation: "create" | "read" | "update" | "delete",
 ) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
   const { email, id, name, settings } = business;
   const { payment_account_id } = settings;
   const website = process.env.WEBSITE_URL!;
@@ -83,6 +90,9 @@ export async function handleStripe(
 }
 
 export async function getBusiness(id: string): Promise<Business> {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
   // In development, skip the cache entirely so changes show up immediately.
   if (process.env.NODE_ENV === "development") {
     return fetchFromSupabase(id);
@@ -97,6 +107,8 @@ export async function uploadImage(
   data: StorageItem;
   publicUrl: string;
 }> {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
   if (!file) throw new Error("No file provided.");
 
   const allowedTypes = [
