@@ -21,7 +21,7 @@ export default function AddressPicker({
 }: {
   input: string;
   setInput: Dispatch<SetStateAction<string>>;
-  setObject: Dispatch<SetStateAction<Address[]>>;
+  setObject: Dispatch<SetStateAction<Address | undefined>>;
   disabled: boolean;
 }) {
   const [predictions, setPredictions] = useState<PlaceAutocompleteResult[]>([]);
@@ -81,7 +81,7 @@ export default function AddressPicker({
                     const addressDetails: Address | null =
                       await getPlaceDetails(place_id);
                     if (addressDetails) {
-                      setObject([addressDetails]);
+                      setObject(addressDetails);
                     }
                   }}
                 >

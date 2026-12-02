@@ -22,12 +22,6 @@ const AddressSchema = z.object({
   formatted_address: z.string().min(1),
 });
 
-const BusinessAddressSchema = z.object({
-  location_id: z.number().int(),
-  location_nickname: z.string(),
-  location_address: AddressSchema,
-});
-
 const AdminSchema = z.object({
   first_name: z.string().min(1),
   last_name: z.string().min(1),
@@ -97,7 +91,7 @@ const TimeRangeSchema = z.object({
 
 const DayHoursSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("closed") }),
-  z.object({ status: z.literal("open_24_hours") }),
+  // z.object({ status: z.literal("open_24_hours") }),
   z.object({
     status: z.literal("open"),
     ranges: z.array(TimeRangeSchema).min(1),
@@ -116,9 +110,14 @@ const WeeklyHoursSchema = z
   })
   .nullable();
 
-const BusinessHoursSchema = z.object({
-  location_id: z.number().int(),
-  location_hours: WeeklyHoursSchema,
+const LocationSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  address: AddressSchema.nullable(),
+  is_mobile: z.boolean(),
+  phone: z.number().int().positive(),
+  email: z.email(),
+  hours: WeeklyHoursSchema,
 });
 
 export const ThemeSchema = z.object({
@@ -153,8 +152,6 @@ export const AnswersSchema = z.object({
   name: z.string().min(1),
   tagline: z.string().nullable(),
   description: z.string().nullable(),
-  phone: z.number().int().positive(),
-  email: z.email(),
   slug: z.string().min(1),
   site_urls: z.array(z.string()),
   category: z.enum([
@@ -165,10 +162,8 @@ export const AnswersSchema = z.object({
     "Food truck",
     "Other",
   ]),
-  location_type: z.enum(["single-unit", "multi-unit", "mobile"]),
   is_business_open: z.boolean(),
-  hours: z.array(BusinessHoursSchema),
-  business_addresses: z.array(BusinessAddressSchema),
+  locations: z.array(LocationSchema),
   billing_address: AddressSchema,
   theme: ThemeSchema,
   admin: AdminSchema,
@@ -483,13 +478,13 @@ export type Address = z.infer<typeof AddressSchema>;
 export type Admin = z.infer<typeof AdminSchema>;
 export type Answers = z.infer<typeof AnswersSchema>;
 export type Business = z.infer<typeof BusinessSchema>;
-export type BusinessAddress = z.infer<typeof BusinessAddressSchema>;
-export type BusinessHours = z.infer<typeof BusinessHoursSchema>;
 export type BusinessMetadata = z.infer<typeof BusinessMetadataSchema>;
 export type FeastConfig = z.infer<typeof ConfigSchema>;
 export type GoogleFont = z.infer<typeof GoogleFontSchema>;
+export type Location = z.infer<typeof LocationSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
 export type Theme = z.infer<typeof ThemeSchema>;
+export type WeeklyHours = z.infer<typeof WeeklyHoursSchema>;
 
 export interface StorageItem {
   id: string;

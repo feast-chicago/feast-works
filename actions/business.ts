@@ -35,7 +35,7 @@ export async function handleStripe(
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
-  const { email, id, name, settings } = business;
+  const { locations, id, name, settings } = business;
   const { payment_account_id } = settings;
   const website = process.env.WEBSITE_URL!;
 
@@ -47,7 +47,7 @@ export async function handleStripe(
   // https://docs.stripe.com/api/v2/core/accounts?lang=node
   if (operation === "create") {
     const account = await stripe.v2.core.accounts.create({
-      contact_email: email,
+      contact_email: locations[0].email,
       display_name: name,
     });
 
