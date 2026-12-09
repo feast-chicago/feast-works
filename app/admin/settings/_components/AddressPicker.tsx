@@ -9,19 +9,19 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Address } from "@/schema";
+import { Address } from "@/types/business";
 import { PlaceAutocompleteResult } from "@googlemaps/google-maps-services-js";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 
 export default function AddressPicker({
   input,
-  setInput,
-  setObject,
+  setInputAction,
+  setObjectAction,
   disabled,
 }: {
   input: string;
-  setInput: Dispatch<SetStateAction<string>>;
-  setObject: Dispatch<SetStateAction<Address | undefined>>;
+  setInputAction: Dispatch<SetStateAction<string>>;
+  setObjectAction: Dispatch<SetStateAction<Address | undefined>>;
   disabled: boolean;
 }) {
   const [predictions, setPredictions] = useState<PlaceAutocompleteResult[]>([]);
@@ -45,7 +45,7 @@ export default function AddressPicker({
         <CommandInput
           placeholder="Search an address..."
           value={input}
-          onValueChange={setInput}
+          onValueChange={setInputAction}
           onFocus={() => setShowPredictions(true)}
           onBlur={() => setShowPredictions(false)}
           autoComplete="street-address"
@@ -75,13 +75,13 @@ export default function AddressPicker({
                   onMouseDown={async () => {
                     const { description, place_id } = prediction;
 
-                    setInput(description);
+                    setInputAction(description);
                     setShowPredictions(false);
 
                     const addressDetails: Address | null =
                       await getPlaceDetails(place_id);
                     if (addressDetails) {
-                      setObject(addressDetails);
+                      setObjectAction(addressDetails);
                     }
                   }}
                 >

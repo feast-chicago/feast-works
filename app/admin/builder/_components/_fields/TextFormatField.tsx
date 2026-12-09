@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toProperCase } from "@/lib/utils";
-import { TextFormat, TextFormatSchema } from "@/schema";
+import { TextFormat, TextFormatSchema } from "@/types/layout";
 import { Bold, Italic, Strikethrough, Underline } from "lucide-react";
 import { Dispatch, SetStateAction } from "react";
 

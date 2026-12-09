@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toProperCase } from "@/lib/utils";
-import { Button, ButtonSchema } from "@/schema";
+import { Button, ButtonSchema } from "@/types/layout";
 import { useState } from "react";
 import AlignmentField from "../_fields/AlignmentField";
 import { LinkField } from "../_fields/LinkField";

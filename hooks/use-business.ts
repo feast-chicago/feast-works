@@ -1,6 +1,6 @@
 "use client";
 
-import { Business } from "@/schema";
+import { Business } from "@/types/business";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 
@@ -51,7 +51,7 @@ export function useBusiness(): UseBusinessReturn {
     };
 
     fetchBusiness();
-  }, [isLoaded]);
+  }, [user?.publicMetadata.businesses, isLoaded]);
 
   return { business, role, isLoading, error };
 }

@@ -16,7 +16,8 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
-import { Border, BorderSchema, Business } from "@/schema";
+import { Business } from "@/types/business";
+import { Border, BorderSchema } from "@/types/layout";
 import { useState } from "react";
 import SelectField from "../../_fields/_shared/SelectField";
 import SliderField from "../../_fields/_shared/SliderField";
@@ -27,11 +28,11 @@ const [MIN, MAX] = [0, 50];
 export default function BorderSettings({
   value,
   business,
-  onChange,
+  onChangeAction,
 }: {
   value: Border;
   business: Business;
-  onChange: (border: Border) => void;
+  onChangeAction: (border: Border) => void;
 }) {
   const [width, setWidth] = useState(value.width ?? MIN);
   const [color, setColor] = useState(value.color ?? "");
@@ -43,7 +44,7 @@ export default function BorderSettings({
   } = business.theme;
 
   function patch(partial: Partial<Border>) {
-    onChange({ ...value, ...partial });
+    onChangeAction({ ...value, ...partial });
   }
 
   function handleWidthInput(raw: string) {

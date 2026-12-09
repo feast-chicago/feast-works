@@ -43,9 +43,10 @@ import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { formatBytes, getForeground } from "@/lib/utils";
-import { Business, GoogleFont, Theme, ThemeSchema } from "@/schema";
+import { Business, GoogleFont, Theme, ThemeSchema } from "@/types/business";
 import { useUser } from "@clerk/nextjs";
 import { FileImage, Pencil, Save, X } from "lucide-react";
+import NextImage from "next/image";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
@@ -225,7 +226,7 @@ export default function BrandSettings({
                   {logo && logoUrl && (
                     <Attachment orientation="vertical">
                       <AttachmentMedia variant="image">
-                        <img src={logoUrl} alt={logo.name} />
+                        <NextImage src={logoUrl} alt={logo.name} />
                       </AttachmentMedia>
                       <AttachmentContent>
                         <AttachmentTitle>{logo.name}</AttachmentTitle>
@@ -282,7 +283,7 @@ export default function BrandSettings({
               ) : logoUrl ? (
                 <Attachment>
                   <AttachmentMedia variant="image">
-                    <img src={logoUrl} alt={logoUrl} />
+                    <NextImage src={logoUrl} alt={logoUrl} />
                   </AttachmentMedia>
                   <AttachmentContent>
                     <AttachmentTitle>Your logo</AttachmentTitle>

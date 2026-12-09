@@ -15,7 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { WeeklyHours } from "@/schema";
+import { WeeklyHours } from "@/types/shared";
 import {
   CircleAlert,
   CircleX,
@@ -96,11 +96,11 @@ export function validateWeek(week: WeeklyHours): string | null {
 
 export default function HoursField({
   value,
-  onChange,
+  onChangeAction,
   disabled = false,
 }: {
   value: WeeklyHours;
-  onChange: (hours: Hours) => void;
+  onChangeAction: (hours: Hours) => void;
   disabled?: boolean;
 }) {
   const week = value ?? EMPTY_WEEK; // null means hours were never set
@@ -109,7 +109,7 @@ export default function HoursField({
   const lastOpen = useRef<Partial<Record<DayKey, DayHours>>>({});
 
   function setDay(key: DayKey, next: DayHours) {
-    onChange({ ...week, [key]: next });
+    onChangeAction({ ...week, [key]: next });
   }
 
   function setStatus(key: DayKey, status: DayHours["status"]) {
@@ -154,12 +154,12 @@ export default function HoursField({
     keys.forEach((k) => {
       if (k !== from) next[k] = week[from];
     });
-    onChange(next);
+    onChangeAction(next);
   }
 
   return (
     <div className="flex flex-col gap-5">
-      {DAYS.map(({ key, name }, i) => {
+      {DAYS.map(({ key, name }) => {
         const day = week[key];
         const error = validateDay(day);
 

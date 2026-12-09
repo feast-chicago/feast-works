@@ -3,7 +3,7 @@
 import ErrorIcon from "@/components/ErrorIcon";
 import LoadingIcon from "@/components/LoadingIcon";
 import { useBusiness } from "@/hooks/use-business";
-import { GoogleFont } from "@/schema";
+import { GoogleFont } from "@/types/business";
 import BrandSettings from "./BrandSettings";
 import FeatureSettings from "./FeatureSettings";
 import GeneralSettings from "./GeneralSettings";

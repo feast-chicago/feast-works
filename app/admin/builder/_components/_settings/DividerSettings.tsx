@@ -1,6 +1,7 @@
 "use client";
 
-import { Business, Divider, DividerSchema } from "@/schema";
+import { Business } from "@/types/business";
+import { Divider, DividerSchema } from "@/types/layout";
 import { useState } from "react";
 import SelectField from "../_fields/_shared/SelectField";
 import SliderField from "../_fields/_shared/SliderField";
@@ -10,16 +11,16 @@ import SettingsAccordion from "./_shared/SettingsAccordion";
 export default function DividerSettings({
   value,
   business,
-  onChange,
+  onChangeAction,
 }: {
   value: Divider;
   business: Business;
-  onChange: (props: Divider) => void;
+  onChangeAction: (props: Divider) => void;
 }) {
   const [color, setColor] = useState(value.color ?? "");
 
   function patch(partial: Partial<Divider>) {
-    onChange({ ...value, ...partial });
+    onChangeAction({ ...value, ...partial });
   }
 
   return (

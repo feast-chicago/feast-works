@@ -1,6 +1,6 @@
 "use server";
 
-import { Address } from "@/schema";
+import { Address } from "@/types/business";
 import { AddressType, Client } from "@googlemaps/google-maps-services-js";
 
 const client = new Client();

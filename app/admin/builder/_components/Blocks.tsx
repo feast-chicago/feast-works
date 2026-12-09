@@ -1,6 +1,7 @@
 "use client";
 
 import { buildSocialUrl, IS_INLINE_EDITING_ALLOWED } from "@/lib/utils";
+import { Theme } from "@/types/business";
 import {
   Alignment,
   BaseProps,
@@ -13,10 +14,17 @@ import {
   SOCIAL_PLATFORMS,
   SocialPlatform,
   Text,
-  Theme,
-} from "@/schema";
+} from "@/types/layout";
 import { ImageOff } from "lucide-react";
-import { HTMLAttributeAnchorTarget, useEffect, useRef, useState } from "react";
+import NextImage from "next/image";
+import {
+  CSSProperties,
+  HTMLAttributeAnchorTarget,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 /**
  * Wraps any text element and makes it inline-editable on double-click.
@@ -24,14 +32,14 @@ import { HTMLAttributeAnchorTarget, useEffect, useRef, useState } from "react";
  */
 export function InlineEdit({
   value,
-  onChange,
+  onChangeAction,
   placeholder = "Click to edit...",
   as: Tag = "p",
   isEditingAllowed = false,
   className = "",
 }: {
   value: string | null;
-  onChange: (value: string) => void;
+  onChangeAction?: (value: string) => void;
   placeholder?: string;
   as?: "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "span";
   isEditingAllowed?: boolean;
@@ -39,11 +47,15 @@ export function InlineEdit({
 }) {
   const [editing, setEditing] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const setRef = useCallback((el: HTMLElement | null) => {
+    ref.current = el;
+  }, []);
+  const canEdit = isEditingAllowed && !!onChangeAction;
 
   useEffect(() => {
     if (editing && ref.current) {
       ref.current.focus();
-      // place cursor at end
+      // Place cursor at end
       const range = document.createRange();
       const sel = window.getSelection();
       range.selectNodeContents(ref.current);
@@ -55,7 +67,7 @@ export function InlineEdit({
 
   function handleBlur() {
     setEditing(false);
-    if (ref.current) onChange(ref.current.innerText.trim());
+    if (ref.current) onChangeAction?.(ref.current.innerText.trim());
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -66,24 +78,24 @@ export function InlineEdit({
     if (e.key === "Escape") {
       ref.current?.blur();
     }
-    // stop dnd-kit from intercepting keyboard events while editing
+    // Stop dnd-kit from intercepting keyboard events while editing
     e.stopPropagation();
   }
 
   return (
     <Tag
-      ref={ref as any}
+      ref={setRef}
       contentEditable={editing}
       suppressContentEditableWarning
       onDoubleClick={(e) => {
-        if (isEditingAllowed) {
+        if (canEdit) {
           e.stopPropagation();
           setEditing(true);
         }
       }}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
-      className={`w-full px-1 outline-none ring-1 ${!isEditingAllowed ? "ring-transparent cursor-default" : editing ? "ring-primary cursor-text" : "ring-transparent cursor-pointer"} ${!value ? "text-muted-foreground/50 italic" : ""} ${className}`}
+      className={`w-full px-1 outline-none ring-1 ${!canEdit ? "ring-transparent cursor-default" : editing ? "ring-primary cursor-text" : "ring-transparent cursor-pointer"} ${!value ? "text-muted-foreground/50 italic" : ""} ${className}`}
       data-placeholder={!value && !editing ? placeholder : undefined}
     >
       {value || (editing ? "" : placeholder)}
@@ -158,11 +170,15 @@ export function getVariantStyles(
 // Blocks
 type BlockProps<T> = {
   props: T;
-  onChange: (newProps: T) => void;
+  onChangeAction?: (newProps: T) => void;
   theme?: Theme;
 };
 
-export function ButtonBlock({ props, onChange, theme }: BlockProps<Button>) {
+export function ButtonBlock({
+  props,
+  onChangeAction,
+  theme,
+}: BlockProps<Button>) {
   const { alignment, isFullWidth, link, size, textFormat, variant } = props;
 
   const alignClass =
@@ -217,7 +233,7 @@ export function ButtonBlock({ props, onChange, theme }: BlockProps<Button>) {
       style={variantStyles}
       className={`
         group/button inline-flex shrink-0 items-center justify-center rounded-md bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer hover:opacity-80
-        ${isFullWidth ? "w-full" : "w-fit"} 
+        ${isFullWidth ? "w-full" : "w-fit"}
         ${sizeMap[size ?? "default"]}
         ${formatClass}
       `}
@@ -225,7 +241,7 @@ export function ButtonBlock({ props, onChange, theme }: BlockProps<Button>) {
       <InlineEdit
         as="span"
         value={props.label}
-        onChange={(v) => onChange({ ...props, label: v })}
+        onChangeAction={(v) => onChangeAction?.({ ...props, label: v })}
         placeholder="Button label"
         isEditingAllowed={IS_INLINE_EDITING_ALLOWED}
         className="pointer-events-auto w-full text-center"
@@ -260,12 +276,7 @@ export function ButtonBlock({ props, onChange, theme }: BlockProps<Button>) {
   );
 }
 
-export function DividerBlock({
-  props,
-}: {
-  props: Divider;
-  onChange: (p: Divider) => void;
-}) {
+export function DividerBlock({ props }: BlockProps<Divider>) {
   const { backgroundColor, border, color, margin, padding, style, thickness } =
     props;
   return (
@@ -305,7 +316,7 @@ export function DividerBlock({
   );
 }
 
-export function HeaderBlock({ props, onChange }: BlockProps<Header>) {
+export function HeaderBlock({ props, onChangeAction }: BlockProps<Header>) {
   const {
     alignment,
     backgroundColor,
@@ -356,7 +367,7 @@ export function HeaderBlock({ props, onChange }: BlockProps<Header>) {
         <InlineEdit
           as={props.level}
           value={body}
-          onChange={(v) => onChange({ ...props, body: v })}
+          onChangeAction={(v) => onChangeAction?.({ ...props, body: v })}
           placeholder="Add a header here..."
           isEditingAllowed={IS_INLINE_EDITING_ALLOWED}
           className={`${sizeMap[props.level ?? "h2"]}`}
@@ -391,14 +402,25 @@ export function ImageBlock({ props }: BlockProps<Image>) {
             : undefined
     : undefined;
 
-  const imageEl = (
-    <img
-      src={props.imageUrl || undefined}
+  const imageEl = props.imageUrl ? (
+    <NextImage
+      src={props.imageUrl}
       alt={props.alt}
-      style={{ width: sizePx }}
-      className={props.isFullWidthOnMobile ? "w-full md:w-auto" : ""}
+      width={sizePx}
+      height={sizePx}
+      sizes={
+        props.isFullWidthOnMobile
+          ? `(max-width: 768px) 100vw, ${sizePx}px`
+          : `${sizePx}px`
+      }
+      style={{ "--img-w": `${sizePx}px`, height: "auto" } as CSSProperties}
+      className={
+        props.isFullWidthOnMobile
+          ? "w-full md:w-(--img-w)"
+          : "w-(--img-w) max-w-full"
+      }
     />
-  );
+  ) : null;
 
   return (
     <section
@@ -410,12 +432,17 @@ export function ImageBlock({ props }: BlockProps<Image>) {
         padding: `${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px`,
       }}
     >
-      {props.imageUrl ? (
+      {imageEl ? (
         <div className="flex flex-col items-center gap-2">
           {linkHref ? (
             <a
               href={linkHref}
               target={props.link?.type === "site_page" ? "_self" : "_blank"}
+              rel={
+                props.link?.type === "site_page"
+                  ? undefined
+                  : "noopener noreferrer"
+              }
             >
               {imageEl}
             </a>
@@ -522,7 +549,8 @@ export function SocialBlock({ props, theme }: BlockProps<Social>) {
     </section>
   );
 }
-export function TextBlock({ props, onChange }: BlockProps<Text>) {
+
+export function TextBlock({ props, onChangeAction }: BlockProps<Text>) {
   const {
     alignment,
     backgroundColor,
@@ -564,7 +592,7 @@ export function TextBlock({ props, onChange }: BlockProps<Text>) {
         <InlineEdit
           as="p"
           value={body}
-          onChange={(v) => onChange({ ...props, body: v })}
+          onChangeAction={(v) => onChangeAction?.({ ...props, body: v })}
           placeholder="Add text here..."
           isEditingAllowed={IS_INLINE_EDITING_ALLOWED}
           className="text-base"
@@ -574,20 +602,32 @@ export function TextBlock({ props, onChange }: BlockProps<Text>) {
   );
 }
 
-// Block Registry
-type AnyBlockProps = {
-  props: any;
-  onChange: (newProps: any) => void;
+export function Block({
+  component,
+  theme,
+  onChangeAction,
+  fallback = null,
+}: {
+  component: PageComponent;
   theme?: Theme;
-};
-
-export const BLOCK_MAP: Partial<
-  Record<PageComponent["type"], React.ComponentType<AnyBlockProps>>
-> = {
-  button: ButtonBlock,
-  divider: DividerBlock,
-  header: HeaderBlock,
-  image: ImageBlock,
-  social: SocialBlock,
-  text: TextBlock,
-};
+  onChangeAction?: (newProps: PageComponent["props"]) => void;
+  fallback?: React.ReactNode; // shown for types with no block yet
+}) {
+  const shared = { theme, onChangeAction };
+  switch (component.type) {
+    case "button":
+      return <ButtonBlock props={component.props} {...shared} />;
+    case "divider":
+      return <DividerBlock props={component.props} {...shared} />;
+    case "header":
+      return <HeaderBlock props={component.props} {...shared} />;
+    case "image":
+      return <ImageBlock props={component.props} {...shared} />;
+    case "social":
+      return <SocialBlock props={component.props} {...shared} />;
+    case "text":
+      return <TextBlock props={component.props} {...shared} />;
+    default:
+      return <>{fallback}</>;
+  }
+}

@@ -6,14 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
-import { Spacing } from "@/schema";
+import { Spacing } from "@/types/layout";
 import { useState } from "react";
 import SliderField from "../../_fields/_shared/SliderField";
 import SwitchField from "../../_fields/_shared/SwitchField";
@@ -25,13 +18,13 @@ export default function SpacingSettings({
   description,
   accordionValue,
   value,
-  onChange,
+  onChangeAction,
 }: {
   label: "Padding" | "Margin";
   description: "inside" | "outside";
   accordionValue: string;
   value: Spacing;
-  onChange: (spacing: Spacing) => void;
+  onChangeAction: (spacing: Spacing) => void;
 }) {
   const [allEnabled, setAllEnabled] = useState(false);
   const [allValue, setAllValue] = useState(MIN);
@@ -40,7 +33,7 @@ export default function SpacingSettings({
     const clean = raw.replace(/\D/g, "");
     const n = parseInt(clean || "0");
     setAllValue(n);
-    onChange({ top: n, bottom: n, left: n, right: n });
+    onChangeAction({ top: n, bottom: n, left: n, right: n });
   }
 
   return (
@@ -78,7 +71,9 @@ export default function SpacingSettings({
                 value={value.top}
                 min={MIN}
                 max={MAX}
-                onChange={(top) => onChange({ ...value, top: parseInt(top) })}
+                onChange={(top) =>
+                  onChangeAction({ ...value, top: parseInt(top) })
+                }
               />
 
               <SliderField
@@ -88,7 +83,7 @@ export default function SpacingSettings({
                 min={MIN}
                 max={MAX}
                 onChange={(bottom) =>
-                  onChange({ ...value, bottom: parseInt(bottom) })
+                  onChangeAction({ ...value, bottom: parseInt(bottom) })
                 }
               />
 
@@ -99,7 +94,7 @@ export default function SpacingSettings({
                 min={MIN}
                 max={MAX}
                 onChange={(left) =>
-                  onChange({ ...value, left: parseInt(left) })
+                  onChangeAction({ ...value, left: parseInt(left) })
                 }
               />
 
@@ -110,7 +105,7 @@ export default function SpacingSettings({
                 min={MIN}
                 max={MAX}
                 onChange={(right) =>
-                  onChange({ ...value, right: parseInt(right) })
+                  onChangeAction({ ...value, right: parseInt(right) })
                 }
               />
             </>

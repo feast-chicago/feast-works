@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { Business } from "@/schema";
+import { Business } from "@/types/business";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 

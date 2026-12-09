@@ -3,8 +3,7 @@
 import { handleStripe } from "@/actions/business";
 import { Button } from "@/components/ui/button";
 import { toProperCase } from "@/lib/utils";
-import { Business } from "@/schema";
-import { Clipboard } from "lucide-react";
+import { Business } from "@/types/business";
 import { FaStripeS } from "react-icons/fa6";
 import { toast } from "sonner";
 

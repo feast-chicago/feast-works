@@ -5,18 +5,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Business } from "@/schema";
 
-export default function IntegrationSettings({
-  business,
-}: {
-  business: Business;
-}) {
+export default function IntegrationSettings() {
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="font-secondary text-3xl">Integrations</CardTitle>
-        <CardDescription>Your website's connected apps.</CardDescription>
+        <CardDescription>Your website&apos;s connected apps.</CardDescription>
       </CardHeader>
       <CardContent></CardContent>
     </Card>

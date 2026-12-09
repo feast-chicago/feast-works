@@ -1,6 +1,6 @@
 "use client";
 
-import { PageComponent } from "@/schema";
+import { PageComponent } from "@/types/layout";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Eye, EyeOff, GripVertical, Trash2 } from "lucide-react";
@@ -9,16 +9,16 @@ import { useRef } from "react";
 export default function BuilderBlock({
   component,
   isSelected,
-  onSelect,
-  onToggleVisible,
-  onRemove,
+  onSelectAction,
+  onToggleVisibleAction,
+  onRemoveAction,
   children,
 }: {
   component: PageComponent;
   isSelected: boolean;
-  onSelect: (id: string) => void;
-  onToggleVisible: (id: string) => void;
-  onRemove: (id: string) => void;
+  onSelectAction: (id: string) => void;
+  onToggleVisibleAction: (id: string) => void;
+  onRemoveAction: (id: string) => void;
   children: React.ReactNode;
 }) {
   const {
@@ -59,12 +59,12 @@ export default function BuilderBlock({
         `}
       />
 
-      {/* Component Toolbar */}
+      {/* Component toolbar */}
       <div
         className={`
           absolute -top-6 -left-6 z-20 flex flex-col items-center gap-0.5 border border-primary bg-primary rounded-none py-0.5 rounded-l-sm transition-opacity duration-100 ${isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
       >
-        {/* drag handle */}
+        {/* Drag handle */}
         <button
           {...attributes}
           {...listeners}
@@ -76,7 +76,7 @@ export default function BuilderBlock({
 
         {/* Visibility */}
         <button
-          onClick={() => onToggleVisible(component.id)}
+          onClick={() => onToggleVisibleAction(component.id)}
           className="p-1 text-muted-foreground hover:text-foreground rounded"
           aria-label="Toggle visibility"
         >
@@ -87,9 +87,9 @@ export default function BuilderBlock({
           )}
         </button>
 
-        {/* delete */}
+        {/* Delete */}
         <button
-          onClick={() => onRemove(component.id)}
+          onClick={() => onRemoveAction(component.id)}
           className="p-1 text-muted-foreground hover:text-destructive rounded"
           aria-label="Remove section"
         >
@@ -97,7 +97,7 @@ export default function BuilderBlock({
         </button>
       </div>
 
-      {/* Component Label */}
+      {/* Component label */}
       <div
         className={`
           absolute -top-6 h-6 z-20 flex flex-col justify-center items-center border border-primary bg-primary rounded-none pl-1.5 pr-3 rounded-tr-sm transition-opacity duration-100 ${isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"} text-xs text-primary-foreground font-bold capitalize select-none`}
@@ -108,7 +108,7 @@ export default function BuilderBlock({
       {/* Rendered component */}
       <div
         ref={blockRef}
-        onClick={() => onSelect(component.id)}
+        onClick={() => onSelectAction(component.id)}
         className="cursor-pointer"
       >
         {children}

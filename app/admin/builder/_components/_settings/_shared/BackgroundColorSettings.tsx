@@ -15,17 +15,17 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Business } from "@/schema";
+import { Business } from "@/types/business";
 import { useState } from "react";
 
 export default function BackgroundColorSettings({
   value,
   business,
-  onChange,
+  onChangeAction,
 }: {
   value: string;
   business: Business;
-  onChange: (color: string) => void;
+  onChangeAction: (color: string) => void;
 }) {
   const [color, setColor] = useState(value);
   const {
@@ -37,7 +37,7 @@ export default function BackgroundColorSettings({
 
   function set(c: string) {
     setColor(c);
-    onChange(c);
+    onChangeAction(c);
   }
 
   return (
@@ -58,7 +58,7 @@ export default function BackgroundColorSettings({
                 <ColorPickerPopover
                   color={color}
                   setColor={setColor}
-                  onClick={() => onChange(color)}
+                  onClick={() => onChangeAction(color)}
                 />
               </InputGroupAddon>
             </InputGroup>

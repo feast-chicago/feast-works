@@ -1,4 +1,5 @@
-import { SOCIAL_PLATFORMS, SocialPlatform, Theme } from "@/schema";
+import { Theme } from "@/types/business";
+import { SOCIAL_PLATFORMS, SocialPlatform } from "@/types/layout";
 import { clsx, type ClassValue } from "clsx";
 import { oklch, parse } from "culori";
 import { twMerge } from "tailwind-merge";
@@ -9,7 +10,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export const IS_INLINE_EDITING_ALLOWED = true;
 
-export function formatNumber(number: Number): string {
+export function formatNumber(number: number): string {
   return number.toFixed(3).replace(/\.?0+$/, "");
 }
 

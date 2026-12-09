@@ -5,12 +5,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PageComponent } from "@/schema";
+import { PageComponent } from "@/types/layout";
 import { useDraggable } from "@dnd-kit/core";
 import {
   HeartPlus,
-  Image,
-  MapPin,
+  ImageIcon,
   SquareDashedMousePointer,
   TextAlignStart,
   Type,
@@ -39,7 +38,7 @@ const AVAILABLE_COMPONENTS: {
     type: "image",
     label: "Image",
     description: "Add an image",
-    icon: <Image className="size-7" />,
+    icon: <ImageIcon className="size-7" />,
   },
   {
     type: "button",
@@ -80,9 +79,9 @@ const AVAILABLE_COMPONENTS: {
 ];
 
 export default function Palette({
-  onAdd,
+  onAddAction,
 }: {
-  onAdd: (type: PageComponent["type"]) => void;
+  onAddAction: (type: PageComponent["type"]) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -98,7 +97,7 @@ export default function Palette({
             label={label}
             description={description}
             icon={icon}
-            onAdd={onAdd}
+            onAdd={onAddAction}
           />
         ))}
       </div>

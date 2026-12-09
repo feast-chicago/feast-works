@@ -1,4 +1,5 @@
-import { Business, PageComponent } from "@/schema";
+import { Business } from "@/types/business";
+import { PageComponent } from "@/types/layout";
 import { X } from "lucide-react";
 import {
   ButtonEditor,
@@ -9,21 +10,75 @@ import {
   TextEditor,
 } from "./BlockEditors";
 
-const editors: Partial<
-  Record<PageComponent["type"], React.ComponentType<any>>
-> = {
-  button: ButtonEditor,
-  divider: DividerEditor,
-  header: HeaderEditor,
-  image: ImageEditor,
-  social: SocialEditor,
-  text: TextEditor,
+type EditorProps = {
+  business: Business;
+  component: PageComponent;
+  onChange: (newProps: PageComponent["props"]) => void;
 };
+
+function Editor({ business, component, onChange }: EditorProps) {
+  switch (component.type) {
+    case "button":
+      return (
+        <ButtonEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    case "divider":
+      return (
+        <DividerEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    case "header":
+      return (
+        <HeaderEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    case "image":
+      return (
+        <ImageEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    case "social":
+      return (
+        <SocialEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    case "text":
+      return (
+        <TextEditor
+          business={business}
+          props={component.props}
+          onChangeAction={onChange}
+        />
+      );
+    default:
+      return (
+        <p className="text-sm text-muted-foreground">
+          No settings for this section yet.
+        </p>
+      );
+  }
+}
 
 interface PropsPanelProps {
   business: Business;
   component: PageComponent;
-  onChange: (newProps: Record<string, unknown>) => void;
+  onChange: EditorProps["onChange"];
   onClose: () => void;
 }
 
@@ -33,8 +88,6 @@ export default function PropsPanel({
   onChange,
   onClose,
 }: PropsPanelProps) {
-  const Editor = editors[component.type];
-
   return (
     <div className="h-full flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -48,17 +101,7 @@ export default function PropsPanel({
           <X className="size-4" />
         </button>
       </div>
-      {Editor ? (
-        <Editor
-          business={business}
-          props={component.props}
-          onChange={onChange}
-        />
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          No settings for this section yet.
-        </p>
-      )}
+      <Editor business={business} component={component} onChange={onChange} />
     </div>
   );
 }

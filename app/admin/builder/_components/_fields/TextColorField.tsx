@@ -7,7 +7,8 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Business, Header } from "@/schema";
+import { Business } from "@/types/business";
+import { Header } from "@/types/layout";
 import { Dispatch, SetStateAction } from "react";
 
 export default function TextColorField({

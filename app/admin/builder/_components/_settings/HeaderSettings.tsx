@@ -7,15 +7,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Business, Header, HeadingLevelSchema } from "@/schema";
+import { Business } from "@/types/business";
+import { Header, HeadingLevelSchema } from "@/types/layout";
 import { useState } from "react";
 import AlignmentField from "../_fields/AlignmentField";
 import TextColorField from "../_fields/TextColorField";
 import FormatField from "../_fields/TextFormatField";
 import SettingsAccordion from "./_shared/SettingsAccordion";
 
-const HEADING_LEVELS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
-type HeadingLevel = (typeof HEADING_LEVELS)[number];
+type HeadingLevels = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type HeadingLevel = HeadingLevels[number];
 
 export default function HeaderSettings({
   value,

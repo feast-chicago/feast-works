@@ -9,14 +9,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Business,
   Social,
   SOCIAL_PLATFORMS,
   SocialLink,
   SocialPlatform,
   SocialPlatformSchema,
   SocialSchema,
-} from "@/schema";
+} from "@/types/layout";
 import { Trash } from "lucide-react";
 import { useState } from "react";
 import SelectField from "../_fields/_shared/SelectField";
@@ -26,11 +25,9 @@ import SettingsAccordion from "./_shared/SettingsAccordion";
 
 export default function SocialSettings({
   value,
-  business,
   onChange,
 }: {
   value: Social;
-  business: Business;
   onChange: (props: Social) => void;
 }) {
   const [alignment, setAlignment] = useState<Social["alignment"]>(

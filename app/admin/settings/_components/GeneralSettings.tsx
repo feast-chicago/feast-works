@@ -33,7 +33,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Business } from "@/schema";
+import { Business } from "@/types/business";
 import { Maximize2, Pencil, Plus, Save, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -145,12 +145,15 @@ export default function GeneralSettings({ business }: { business: Business }) {
   }
 
   useEffect(() => {
-    setAddress(location.address ?? undefined);
-    setAddressInput(location.address?.formatted_address ?? "");
-    setIsMobile(location.is_mobile);
-    setHours(location.hours);
-    setPhone(formatPhoneNumberAsString(location.phone));
-    setEmail(location.email);
+    const setLocation = () => {
+      setAddress(location.address ?? undefined);
+      setAddressInput(location.address?.formatted_address ?? "");
+      setIsMobile(location.is_mobile);
+      setHours(location.hours);
+      setPhone(formatPhoneNumberAsString(location.phone));
+      setEmail(location.email);
+    };
+    setLocation();
   }, [location.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -313,8 +316,8 @@ export default function GeneralSettings({ business }: { business: Business }) {
               <FieldLabel htmlFor="address">Address</FieldLabel>
               <AddressPicker
                 input={addressInput}
-                setInput={setAddressInput}
-                setObject={setAddress}
+                setInputAction={setAddressInput}
+                setObjectAction={setAddress}
                 disabled={!isEditing || isLoading || isMobile}
               />
             </Field>
@@ -381,7 +384,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
               <FieldLabel htmlFor="hours">Hours</FieldLabel>
               <HoursField
                 value={hours}
-                onChange={setHours}
+                onChangeAction={setHours}
                 disabled={!isEditing || isLoading}
               />
             </Field>

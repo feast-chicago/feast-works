@@ -15,8 +15,9 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { formatBytes } from "@/lib/utils";
-import { Alignment, Image } from "@/schema";
+import { Alignment, Image } from "@/types/layout";
 import { FileImage, X } from "lucide-react";
+import NextImage from "next/image";
 import { startTransition, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
@@ -44,7 +45,7 @@ export default function ImageSettings({
     value.alignment ?? "left",
   );
   const [caption, setCaption] = useState(value.caption ?? "");
-  const [showCaption, setShowCaption] = useState(value.showCaption ?? false);
+  const [, setShowCaption] = useState(value.showCaption ?? false);
   const [isFullWidthOnMobile, setIsFullWidthOnMobile] = useState(
     value.isFullWidthOnMobile ?? false,
   );
@@ -110,7 +111,7 @@ export default function ImageSettings({
           // Image Preview
           <Attachment orientation="custom-vertical">
             <AttachmentMedia variant="custom-image">
-              <img src={imageUrl} alt={image.name} />
+              <NextImage src={imageUrl} alt={image.name} />
             </AttachmentMedia>
             <AttachmentContent>
               <AttachmentTitle>{image.name}</AttachmentTitle>

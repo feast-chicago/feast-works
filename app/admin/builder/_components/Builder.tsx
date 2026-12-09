@@ -4,14 +4,14 @@ import { updateLayout } from "@/actions/layout";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Business } from "@/types/business";
 import {
-  Business,
-  DEFAULT_PROPS,
+  createComponent,
   PAGE_KEYS,
   PageComponent,
   PageKey,
   SiteLayout,
-} from "@/schema";
+} from "@/types/layout";
 import {
   closestCenter,
   DndContext,
@@ -26,7 +26,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import { Save } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { BLOCK_MAP } from "./Blocks";
+import { Block } from "./Blocks";
 import Canvas from "./Canvas";
 import Palette from "./Palette";
 import PropsPanel from "./PropsPanel";
@@ -43,11 +43,8 @@ export default function Builder({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // track what's being dragged so DragOverlay knows what to render
-  const [draggingType, setDraggingType] = useState<{
-    source: "palette" | "canvas";
-    type: PageComponent["type"];
-  } | null>(null);
+  // Track what's being dragged so DragOverlay knows what to render
+  const [dragging, setDragging] = useState<PageComponent | null>(null);
 
   const pageLayout = layout[activePage];
   const selected = pageLayout.find((c) => c.id === selectedId) ?? null;
@@ -64,47 +61,37 @@ export default function Builder({
   }
 
   function handleDragStart(event: DragStartEvent) {
-    const { active } = event;
-    const data = active.data.current;
-
+    const data = event.active.data.current;
     if (data?.source === "palette") {
-      setDraggingType({ source: "palette", type: data.type });
+      setDragging(createComponent(data.type as PageComponent["type"]));
     } else {
-      // dragging an existing canvas item
-      const component = pageLayout.find((c) => c.id === active.id);
-      if (component) {
-        setDraggingType({ source: "canvas", type: component.type });
-      }
+      setDragging(pageLayout.find((c) => c.id === event.active.id) ?? null);
     }
   }
 
   function handleDragEnd(event: DragEndEvent) {
-    setDraggingType(null);
+    setDragging(null);
     const { active, over } = event;
     const activeData = active.data.current;
 
-    // ── palette → canvas drop ────────────────────────────────────────
+    // Canvas drop from palette
     if (activeData?.source === "palette") {
-      // only insert if dropped on the canvas drop zone or an existing component
+      // Only insert if dropped in the canvas drop zone.
       if (!over) return;
 
-      const type = activeData.type as PageComponent["type"];
-      const newComponent: PageComponent = {
-        id: `${type}-${Date.now()}`,
-        type,
-        isVisible: true,
-        props: DEFAULT_PROPS[type] as any,
-      };
+      const newComponent = createComponent(
+        activeData.type as PageComponent["type"],
+      );
 
       updatePage(activePage, (prev) => {
-        // if dropped on an existing component, insert before it
+        // If dropped on an existing component, insert before it.
         const overIndex = prev.findIndex((c) => c.id === over.id);
         if (overIndex !== -1) {
           const next = [...prev];
           next.splice(overIndex, 0, newComponent);
           return next;
         }
-        // otherwise append to end
+        // Otherwise, append to the end.
         return [...prev, newComponent];
       });
 
@@ -112,7 +99,7 @@ export default function Builder({
       return;
     }
 
-    // ── canvas reorder ───────────────────────────────────────────────
+    // Canvas reorder
     if (!over || active.id === over.id) return;
     updatePage(activePage, (prev) => {
       const oldIndex = prev.findIndex((c) => c.id === active.id);
@@ -122,19 +109,18 @@ export default function Builder({
   }
 
   function handleAdd(type: PageComponent["type"]) {
-    const newComponent: PageComponent = {
-      id: `${type}-${Date.now()}`,
-      type,
-      isVisible: true,
-      props: DEFAULT_PROPS[type] as any,
-    };
+    const newComponent = createComponent(type);
     updatePage(activePage, (prev) => [...prev, newComponent]);
     setSelectedId(newComponent.id);
   }
 
-  function handlePropsChange(id: string, newProps: Record<string, unknown>) {
+  function handlePropsChange(id: string, newProps: PageComponent["props"]) {
     updatePage(activePage, (prev) =>
-      prev.map((c) => (c.id === id ? { ...c, props: newProps } : c)),
+      prev.map((component) =>
+        component.id === id
+          ? ({ ...component, props: newProps } as PageComponent)
+          : component,
+      ),
     );
   }
 
@@ -151,29 +137,29 @@ export default function Builder({
 
   function handleSave() {
     startTransition(async () => {
-      const error = await updateLayout(business, layout);
-      if (error) toast.error("Failed to save layout.");
+      const error = await updateLayout(business.id, layout);
+      if (error) toast.error(`Failed to save layout: ${error}`);
       else toast.success("Layout saved.");
     });
   }
 
-  // renders a ghost preview while dragging
+  // Renders a ghost preview while dragging
   function renderDragOverlay() {
-    if (!draggingType) return null;
-    const Block = BLOCK_MAP[draggingType.type];
-    const props = DEFAULT_PROPS[draggingType.type];
+    if (!dragging) return null;
 
     return (
       <div className="opacity-80 shadow-xl rounded-xl overflow-hidden border border-primary ring-2 ring-primary ring-offset-2 bg-background pointer-events-none">
-        {Block ? (
-          <Block props={props} onChange={() => {}} />
-        ) : (
-          <div className="px-8 py-10 flex items-center justify-center">
-            <p className="text-sm text-muted-foreground capitalize">
-              {draggingType.type.replace(/_/g, " ")}
-            </p>
-          </div>
-        )}
+        <Block
+          component={dragging}
+          theme={business.theme}
+          fallback={
+            <div className="px-8 py-10 flex items-center justify-center">
+              <p className="text-sm text-muted-foreground capitalize">
+                {dragging.type}
+              </p>
+            </div>
+          }
+        />
       </div>
     );
   }
@@ -200,7 +186,7 @@ export default function Builder({
               onClose={() => setSelectedId(null)}
             />
           ) : (
-            <Palette onAdd={handleAdd} />
+            <Palette onAddAction={handleAdd} />
           )}
         </aside>
 
@@ -244,10 +230,10 @@ export default function Builder({
                   business={business}
                   layout={layout[page]}
                   selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  onToggleVisible={handleToggleVisible}
-                  onRemove={handleRemove}
-                  onPropsChange={handlePropsChange}
+                  onSelectAction={setSelectedId}
+                  onToggleVisibleAction={handleToggleVisible}
+                  onRemoveAction={handleRemove}
+                  onPropsChangeAction={handlePropsChange}
                 />
               </TabsContent>
             ))}
@@ -255,7 +241,7 @@ export default function Builder({
         </div>
       </div>
 
-      {/* floating preview shown while dragging */}
+      {/* Floating preview shown while dragging */}
       <DragOverlay dropAnimation={{ duration: 150, easing: "ease" }}>
         {renderDragOverlay()}
       </DragOverlay>

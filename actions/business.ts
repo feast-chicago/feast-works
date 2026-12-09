@@ -2,7 +2,8 @@
 
 import { stripe } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
-import { Business, StorageItem } from "@/schema";
+import { Business } from "@/types/business";
+import { StorageItem } from "@/types/shared";
 import { auth } from "@clerk/nextjs/server";
 import { unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
@@ -133,7 +134,7 @@ export async function uploadImage(
     throw new Error(`Failed to upload image: ${uploadError.message}`);
   if (!uploadData) throw new Error("Upload returned no data.");
 
-  const { data: urlData } = await supabase()
+  const { data: urlData } = supabase()
     .storage.from("images")
     .getPublicUrl(uploadData.path);
 

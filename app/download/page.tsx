@@ -26,13 +26,6 @@ function PushNotificationManager() {
   );
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if ("serviceWorker" in navigator && "PushManager" in window) {
-      setIsSupported(true);
-      registerServiceWorker();
-    }
-  }, []);
-
   async function registerServiceWorker() {
     const registration = await navigator.serviceWorker.register(
       "/service-worker.js",
@@ -72,6 +65,16 @@ function PushNotificationManager() {
     }
   }
 
+  useEffect(() => {
+    const handleServiceWorker = () => {
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        setIsSupported(true);
+        registerServiceWorker();
+      }
+    };
+    handleServiceWorker();
+  }, []);
+
   if (!isSupported) {
     return <p>Push notifications are not supported in this browser.</p>;
   }
@@ -105,10 +108,13 @@ function InstallPrompt() {
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
-    setIsIOS(
-      /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream,
-    );
-    setIsStandalone(window.matchMedia("(display-mode: standalone)").matches);
+    const handleMobile = () => {
+      setIsIOS(
+        /iPad|iPhone|iPod/.test(navigator.userAgent) && !("MSStream" in window),
+      );
+      setIsStandalone(window.matchMedia("(display-mode: standalone)").matches);
+    };
+    handleMobile();
   }, []);
   if (isStandalone) {
     return null; // Don't show install button if already installed
@@ -121,7 +127,7 @@ function InstallPrompt() {
           {" "}
           ⎋{" "}
         </span>
-        and then "Add to Home Screen"
+        and then &quot;Add to Home Screen&quot;
         <span role="img" aria-label="plus icon">
           {" "}
           ➕{" "}

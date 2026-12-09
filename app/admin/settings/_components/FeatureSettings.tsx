@@ -18,7 +18,6 @@ import {
   FieldSet,
   FieldTitle,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -27,8 +26,7 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { toProperCase } from "@/lib/utils";
-import { Business, Settings } from "@/schema";
+import { Business, Settings } from "@/types/business";
 import { Pencil, Save, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

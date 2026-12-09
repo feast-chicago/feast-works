@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toProperCase } from "@/lib/utils";
-import { Alignment, AlignmentSchema } from "@/schema";
+import { Alignment, AlignmentSchema } from "@/types/layout";
 import {
   AlignCenterVertical,
   AlignEndVertical,

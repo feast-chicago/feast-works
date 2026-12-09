@@ -1,16 +1,16 @@
 "use client";
 
 import { FieldGroup } from "@/components/ui/field";
+import { Business } from "@/types/business";
 import {
   BaseProps,
-  Business,
   Button,
   Divider,
   Header,
   Image,
   Social,
   Text,
-} from "@/schema";
+} from "@/types/layout";
 import BackgroundColorSettings from "./_settings/_shared/BackgroundColorSettings";
 import BorderSettings from "./_settings/_shared/BorderSettings";
 import SpacingSettings from "./_settings/_shared/SpacingSettings";
@@ -25,17 +25,17 @@ type BaseEditorProps<T extends BaseProps> = {
   children: React.ReactNode;
   business: Business;
   props: T;
-  onChange: (props: T) => void;
+  onChangeAction: (props: T) => void;
 };
 
 export function BaseEditor<T extends BaseProps>({
   children,
   business,
   props,
-  onChange,
+  onChangeAction,
 }: BaseEditorProps<T>) {
   function update(patch: Partial<BaseProps>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
@@ -44,26 +44,26 @@ export function BaseEditor<T extends BaseProps>({
       <BackgroundColorSettings
         value={props.backgroundColor}
         business={business}
-        onChange={(c) => update({ backgroundColor: c })}
+        onChangeAction={(c) => update({ backgroundColor: c })}
       />
       <BorderSettings
         value={props.border}
         business={business}
-        onChange={(b) => update({ border: b })}
+        onChangeAction={(b) => update({ border: b })}
       />
       <SpacingSettings
         label="Padding"
         description="inside"
         accordionValue="padding"
         value={props.padding}
-        onChange={(p) => update({ padding: p })}
+        onChangeAction={(p) => update({ padding: p })}
       />
       <SpacingSettings
         label="Margin"
         description="outside"
         accordionValue="margin"
         value={props.margin}
-        onChange={(m) => update({ margin: m })}
+        onChangeAction={(m) => update({ margin: m })}
       />
     </FieldGroup>
   );
@@ -72,18 +72,22 @@ export function BaseEditor<T extends BaseProps>({
 export function ButtonEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Button;
-  onChange: (props: Button) => void;
+  onChangeAction: (props: Button) => void;
 }) {
   function update(patch: Partial<Button>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
       <ButtonSettings
         value={props}
         // business={business}
@@ -96,22 +100,26 @@ export function ButtonEditor({
 export function DividerEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Divider;
-  onChange: (props: Divider) => void;
+  onChangeAction: (props: Divider) => void;
 }) {
   function update(patch: Partial<Divider>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
       <DividerSettings
         value={props}
         business={business}
-        onChange={(h) => update(h)}
+        onChangeAction={(h) => update(h)}
       />
     </BaseEditor>
   );
@@ -120,18 +128,22 @@ export function DividerEditor({
 export function HeaderEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Header;
-  onChange: (props: Header) => void;
+  onChangeAction: (props: Header) => void;
 }) {
   function update(patch: Partial<Header>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
       <HeaderSettings
         value={props}
         business={business}
@@ -144,18 +156,22 @@ export function HeaderEditor({
 export function ImageEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Image;
-  onChange: (props: Image) => void;
+  onChangeAction: (props: Image) => void;
 }) {
   function update(patch: Partial<Image>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
       <ImageSettings
         businessId={business.id}
         value={props}
@@ -168,23 +184,23 @@ export function ImageEditor({
 export function SocialEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Social;
-  onChange: (props: Social) => void;
+  onChangeAction: (props: Social) => void;
 }) {
   function update(patch: Partial<Social>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
-      <SocialSettings
-        value={props}
-        business={business}
-        onChange={(h) => update(h)}
-      />
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
+      <SocialSettings value={props} onChange={(h) => update(h)} />
     </BaseEditor>
   );
 }
@@ -192,18 +208,22 @@ export function SocialEditor({
 export function TextEditor({
   business,
   props,
-  onChange,
+  onChangeAction,
 }: {
   business: Business;
   props: Text;
-  onChange: (props: Text) => void;
+  onChangeAction: (props: Text) => void;
 }) {
   function update(patch: Partial<Text>) {
-    onChange({ ...props, ...patch });
+    onChangeAction({ ...props, ...patch });
   }
 
   return (
-    <BaseEditor business={business} props={props} onChange={onChange}>
+    <BaseEditor
+      business={business}
+      props={props}
+      onChangeAction={onChangeAction}
+    >
       <TextSettings
         value={props}
         business={business}

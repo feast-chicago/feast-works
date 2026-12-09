@@ -1,5 +1,5 @@
 import { getBusiness } from "@/actions/business";
-import { SiteLayout, SiteLayoutSchema } from "@/schema";
+import { SiteLayout, SiteLayoutSchema } from "@/types/layout";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Builder from "./_components/Builder";

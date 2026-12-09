@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Link, LinkType, PAGE_KEYS } from "@/schema";
+import { Link, LinkType, PAGE_KEYS } from "@/types/layout";
 import { Link as LinkIcon, Trash } from "lucide-react";
 import { useState } from "react";
 import SelectField from "./_shared/SelectField";
@@ -151,7 +151,7 @@ export function LinkField({
                   type="email"
                 />
                 <FieldDescription className="text-xs">
-                  Clicking the image will open the visitor's email client.
+                  Clicking the image will open the visitor&apos;s email client.
                 </FieldDescription>
               </Field>
             )}

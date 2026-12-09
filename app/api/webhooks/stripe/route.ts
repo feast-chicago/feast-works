@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
         break;
       }
     }
-  } catch (err) {
+  } catch {
     await supabase().from("stripe_events").delete().eq("id", event.id); // let Stripe retry
     return new NextResponse("Handler failed", { status: 500 });
   }

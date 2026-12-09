@@ -1,4 +1,4 @@
-import { BusinessMetadata } from "./schema";
+import { BusinessMetadata } from "./types/business";
 
 export {};
 

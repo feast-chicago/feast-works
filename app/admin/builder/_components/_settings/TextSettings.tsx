@@ -4,7 +4,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Business, Text } from "@/schema";
+import { Business } from "@/types/business";
+import { Text } from "@/types/layout";
 import { useState } from "react";
 import AlignmentField from "../_fields/AlignmentField";
 import TextColorField from "../_fields/TextColorField";

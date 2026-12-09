@@ -1,8 +1,8 @@
-// update Canvas.tsx
 "use client";
 
 import { Separator } from "@/components/ui/separator";
-import { Business, PageComponent } from "@/schema";
+import { Business } from "@/types/business";
+import { PageComponent } from "@/types/layout";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -20,25 +20,25 @@ import {
   TvMinimal,
 } from "lucide-react";
 import Link from "next/link";
-import { BLOCK_MAP } from "./Blocks";
+import { Block } from "./Blocks";
 import BuilderBlock from "./BuilderBlock";
 
 export default function Canvas({
   business,
   layout,
   selectedId,
-  onSelect,
-  onToggleVisible,
-  onRemove,
-  onPropsChange,
+  onSelectAction,
+  onToggleVisibleAction,
+  onRemoveAction,
+  onPropsChangeAction,
 }: {
   business: Business;
   layout: PageComponent[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
-  onToggleVisible: (id: string) => void;
-  onRemove: (id: string) => void;
-  onPropsChange: (id: string, newProps: Record<string, unknown>) => void;
+  onSelectAction: (id: string) => void;
+  onToggleVisibleAction: (id: string) => void;
+  onRemoveAction: (id: string) => void;
+  onPropsChangeAction: (id: string, newProps: PageComponent["props"]) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: "canvas-drop-zone",
@@ -108,37 +108,33 @@ export default function Canvas({
             items={layout.map((c) => c.id)}
             strategy={verticalListSortingStrategy}
           >
-            {layout.map((component) => {
-              const Block = BLOCK_MAP[component.type];
-              return (
-                <BuilderBlock
-                  key={component.id}
+            {layout.map((component) => (
+              <BuilderBlock
+                key={component.id}
+                component={component}
+                isSelected={selectedId === component.id}
+                onSelectAction={onSelectAction}
+                onToggleVisibleAction={onToggleVisibleAction}
+                onRemoveAction={onRemoveAction}
+              >
+                <Block
                   component={component}
-                  isSelected={selectedId === component.id}
-                  onSelect={onSelect}
-                  onToggleVisible={onToggleVisible}
-                  onRemove={onRemove}
-                >
-                  {Block ? (
-                    <Block
-                      props={component.props}
-                      onChange={(newProps) =>
-                        onPropsChange(component.id, newProps)
-                      }
-                      theme={business.theme}
-                    />
-                  ) : (
+                  theme={business.theme}
+                  onChangeAction={(newProps) =>
+                    onPropsChangeAction(component.id, newProps)
+                  }
+                  fallback={
                     <div className="px-8 py-10 bg-muted/30 rounded-lg flex items-center justify-center">
                       <p className="text-sm text-muted-foreground capitalize">
                         {component.type.replace(/_/g, " ")} section
                       </p>
                     </div>
-                  )}
-                </BuilderBlock>
-              );
-            })}
+                  }
+                />
+              </BuilderBlock>
+            ))}
 
-            {/* drop indicator at the bottom when dragging from palette */}
+            {/* Drop indicator at the bottom when dragging from palette */}
             {isOver && (
               <div className="h-1 rounded-full bg-primary animate-pulse" />
             )}
