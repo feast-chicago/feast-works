@@ -51,7 +51,7 @@ export function useBusiness(): UseBusinessReturn {
     };
 
     fetchBusiness();
-  }, [user?.publicMetadata.businesses, isLoaded]);
+  }, [isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { business, role, isLoading, error };
 }

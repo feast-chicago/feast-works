@@ -28,17 +28,14 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { formatNumberAsDigits, formatPhoneNumberAsString } from "@/lib/utils";
 import { Business } from "@/types/business";
-import { Maximize2, Pencil, Plus, Save, X } from "lucide-react";
+import { Pencil, Save, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import AddressPicker from "./AddressPicker";
 import HoursField, { validateWeek } from "./HoursField";
+import LocationForm from "./Location";
 import SettingsWarningIcon from "./SettingsWarningIcon";
 
 export default function GeneralSettings({ business }: { business: Business }) {
@@ -51,6 +48,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
 
   const location = business.locations[locationIndex ?? 0];
 
+  const [locationName, setLocationName] = useState(location.name);
   const [address, setAddress] = useState(location.address ?? undefined);
   const [addressInput, setAddressInput] = useState(
     location.address?.formatted_address ?? "",
@@ -62,28 +60,6 @@ export default function GeneralSettings({ business }: { business: Business }) {
 
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  function formatPhoneNumberAsString(value: string | number): string {
-    // Strip everything that isn't a digit
-    const digits = String(value).replace(/\D/g, "");
-
-    // Format as +1 (XXX) XXX-XXXX
-    if (digits.length === 0) return "";
-    if (digits.length <= 1) return `+${digits}`;
-    if (digits.length <= 4) return `+${digits[0]} (${digits.slice(1)}`;
-    if (digits.length <= 7)
-      return `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4)}`;
-    if (digits.length <= 11)
-      return `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 11)}`;
-
-    // Cap at 11 digits (+1 and 10-digit number)
-    return `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 11)}`;
-  }
-
-  function formatNumberAsDigits(value: string | number): number {
-    const digits = String(value).replace(/\D/g, "");
-    return parseInt(digits);
-  }
 
   async function handleSubmit() {
     const hoursError = validateWeek(hours);
@@ -98,6 +74,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
         ? lctn
         : {
             ...lctn,
+            name: locationName,
             hours,
             is_mobile: isMobile,
             address: isMobile ? null : (address ?? null),
@@ -115,7 +92,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
       updated_at,
     };
 
-    await setIsLoading(true);
+    setIsLoading(true);
     await fetch("/api/businesses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -146,6 +123,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
 
   useEffect(() => {
     const setLocation = () => {
+      setLocationName(location.name ?? "");
       setAddress(location.address ?? undefined);
       setAddressInput(location.address?.formatted_address ?? "");
       setIsMobile(location.is_mobile);
@@ -259,57 +237,59 @@ export default function GeneralSettings({ business }: { business: Business }) {
             <span className="flex justify-between items-center">
               <h3 className="font-secondary text-xl">Location</h3>
               <div className="flex gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="icon-xs"
-                      className="rounded-full"
-                      disabled={isLoading}
-                    >
-                      <Plus />
-                      <span className="sr-only">Add location</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Add location</TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="icon-xs"
-                      className="rounded-full"
-                      disabled={isLoading}
-                    >
-                      <Maximize2 />
-                      <span className="sr-only">See all locations</span>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>See all locations</TooltipContent>
-                </Tooltip>
+                <LocationForm
+                  business={business}
+                  disabled={!isEditing || isLoading}
+                />
               </div>
             </span>
 
             {/* Location Select */}
-            <Field orientation="horizontal" className="w-fit">
-              <FieldLabel htmlFor="location-select">
-                Selected location:
-              </FieldLabel>
-              <Select
-                value={locationIndexStr}
-                onValueChange={setLocationIndexStr}
-              >
-                <SelectTrigger id="location-select">
-                  <SelectValue placeholder="Select a location" />
-                </SelectTrigger>
-                <SelectContent>
-                  {business.locations.map((location, i) => (
-                    <SelectItem key={location.id} value={String(i)}>
-                      {location.name || "Location 1"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            {business.locations.length > 1 && (
+              <Field orientation="horizontal" className="w-fit">
+                <FieldLabel htmlFor="location-select">
+                  Selected location:
+                </FieldLabel>
+                <Select
+                  value={locationIndexStr}
+                  onValueChange={setLocationIndexStr}
+                >
+                  <SelectTrigger id="location-select">
+                    <SelectValue placeholder="Select a location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {business.locations.map((location, i) => (
+                      <SelectItem key={location.id} value={String(i)}>
+                        {location.name || "Location 1"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+
+            {/* Name */}
+            {business.locations.length > 1 && (
+              <Field>
+                <FieldLabel htmlFor="location-name">Location Name</FieldLabel>
+                <Input
+                  id="location-name"
+                  autoComplete="off"
+                  type="text"
+                  placeholder={`e.g., Bridgeport`}
+                  value={locationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                  disabled={!isEditing || isLoading}
+                  className="disabled:bg-muted"
+                />
+                <FieldDescription className="text-xs">
+                  A name (like a <span className="font-bold">city</span>,{" "}
+                  <span className="font-bold">neighborhood</span>, or{" "}
+                  <span className="font-bold">street</span>) to differentiate
+                  your locations.
+                </FieldDescription>
+              </Field>
+            )}
 
             {/* Address(es) */}
             <Field>
@@ -388,12 +368,6 @@ export default function GeneralSettings({ business }: { business: Business }) {
                 disabled={!isEditing || isLoading}
               />
             </Field>
-
-            {/* <Field>
-              <FieldLabel htmlFor="username">Username</FieldLabel>
-              <Input id="username" autoComplete="off" aria-invalid />
-              <FieldError></FieldError>
-            </Field> */}
           </FieldGroup>
         </FieldSet>
       </CardContent>
