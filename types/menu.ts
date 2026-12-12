@@ -97,7 +97,7 @@ const MenuSectionSchema = z.object({
   schedule: WeeklyHoursSchema, // If null, the section follows the menu
   items: z.array(SectionItemSchema),
 });
-const MenuSchema = z.object({
+export const MenuSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullable(),

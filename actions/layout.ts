@@ -15,7 +15,7 @@ export async function updateLayout(
 
   const parsed = SiteLayoutSchema.safeParse(layout);
   if (!parsed.success) {
-    console.error(z.prettifyError(parsed.error)); // every failure, readable, in your terminal
+    console.error(z.prettifyError(parsed.error));
     return "Invalid layout data.";
   }
 

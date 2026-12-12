@@ -90,15 +90,15 @@ export async function handleStripe(
   }
 }
 
-export async function getBusiness(id: string): Promise<Business> {
+export async function getBusiness(businessId: string): Promise<Business> {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
   // In development, skip the cache entirely so changes show up immediately.
   if (process.env.NODE_ENV === "development") {
-    return fetchFromSupabase(id);
+    return fetchFromSupabase(businessId);
   }
-  return fetchBusinessCached(id);
+  return fetchBusinessCached(businessId);
 }
 
 export async function uploadImage(

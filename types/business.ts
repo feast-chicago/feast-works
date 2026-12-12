@@ -1,5 +1,6 @@
 import z from "zod";
 import { SiteLayoutSchema } from "./layout";
+import { MenuSchema } from "./menu";
 import { HexColorSchema, WeeklyHoursSchema } from "./shared";
 
 // business.ts: Business-related schemas (i.e., info and platform settings)
@@ -137,6 +138,7 @@ export const BusinessSchema = AnswersSchema.extend({
   created_at: z.date(),
   updated_at: z.date(),
   layout: SiteLayoutSchema,
+  menus: z.array(MenuSchema),
   // TODO: seo_description: z.string(),
   // TODO: keywords: z.array(z.string()),
   // TODO: analyticsId: z.string().nullable(),

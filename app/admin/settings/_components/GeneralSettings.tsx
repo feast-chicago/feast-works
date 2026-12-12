@@ -122,7 +122,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
   }
 
   useEffect(() => {
-    const setLocation = () => {
+    const refreshLocation = () => {
       setLocationName(location.name ?? "");
       setAddress(location.address ?? undefined);
       setAddressInput(location.address?.formatted_address ?? "");
@@ -131,7 +131,7 @@ export default function GeneralSettings({ business }: { business: Business }) {
       setPhone(formatPhoneNumberAsString(location.phone));
       setEmail(location.email);
     };
-    setLocation();
+    refreshLocation();
   }, [location.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
