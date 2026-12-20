@@ -4,7 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { BookOpenText, Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import AddMenuForm from "./_components/AddMenuForm";
-import { Menu } from "@/types/menu";
+import MenuCard from "./_components/MenuCard";
 
 export default async function MenuPage() {
   const { userId, sessionClaims } = await auth();
@@ -20,7 +20,21 @@ export default async function MenuPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <h1 className="font-secondary text-4xl">Menus</h1>
+      <span className="flex items-center justify-between">
+        <h1 className="font-secondary text-4xl">Menus</h1>
+        <ResponsiveDialog
+          title="Add menu"
+          openTrigger={{
+            children: (
+              <>
+                <Plus /> Add menu
+              </>
+            ),
+          }}
+        >
+          <AddMenuForm business={business} />
+        </ResponsiveDialog>
+      </span>
       {menus && menus.length > 0 ? (
         <>
           {menus.map((menu) => (
@@ -30,37 +44,6 @@ export default async function MenuPage() {
       ) : (
         <EmptyMenu />
       )}
-      <ResponsiveDialog
-        title="Add menu"
-        openTrigger={{
-          children: (
-            <>
-              <Plus /> Add menu
-            </>
-          ),
-        }}
-      >
-        <AddMenuForm business={business} />
-      </ResponsiveDialog>
-    </div>
-  );
-}
-
-function MenuCard({ menu }: { menu: Menu }) {
-  const { name, description, sections } = menu;
-  const itemCount = sections
-    .map((section) => section.items.length)
-    .reduce((acc, curr) => acc + curr, 0);
-
-  return (
-    <div className="w-full p-5 flex flex-col border rounded-lg bg-card">
-      <p>{name}</p>
-      <p>{description}</p>
-      <p>
-        {itemCount === 0
-          ? "No items yet"
-          : `${itemCount} ${itemCount === 1 ? "item" : "items"}${sections.length > 1 ? ` | ${sections.length} ${sections.length === 1 ? "section" : "sections"}` : ""}`}
-      </p>
     </div>
   );
 }

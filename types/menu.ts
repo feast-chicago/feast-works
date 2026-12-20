@@ -102,6 +102,7 @@ export const MenuSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   is_active: z.boolean(),
+  is_online_ordering_enabled: z.boolean(),
   sort_order: z.number().int(),
   schedule: WeeklyHoursSchema, // If null, it is always available
   locations: z.array(z.uuid()), // If empty, it is available at every location

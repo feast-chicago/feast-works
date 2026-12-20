@@ -31,6 +31,9 @@ export default function AddMenuForm({ business }: { business: Business }) {
         name,
         description,
         is_active: true,
+        is_online_ordering_enabled: Boolean(
+          business.settings.is_online_ordering_enabled,
+        ),
         sort_order: business.menus.length,
         schedule: null, // Always available by default
         locations: [], // Available at every location by default
@@ -38,7 +41,7 @@ export default function AddMenuForm({ business }: { business: Business }) {
       };
       const result = await createMenu(business.id, menu);
       if (result.error) return setError(result.error);
-      toast.success("Menu added.");
+      toast.success("Menu successfully added!");
       close();
     });
   }
