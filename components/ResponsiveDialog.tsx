@@ -1,7 +1,7 @@
 "use client";
 
 import { useIsMobile } from "@/hooks/use-mobile";
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -48,8 +48,8 @@ export default function ResponsiveDialog({
   title: string;
   description?: string;
   openTrigger: TriggerProps;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
   closeTrigger?: TriggerProps;
 }) {
   const isMobile = useIsMobile();

@@ -4,7 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import React from "react";
+import { ReactNode } from "react";
 
 export default function SettingsAccordion({
   label,
@@ -13,7 +13,7 @@ export default function SettingsAccordion({
 }: {
   label: string;
   value: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <Accordion type="single" collapsible className="rounded-lg border">

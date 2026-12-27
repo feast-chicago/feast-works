@@ -15,12 +15,13 @@ import {
   Type,
   UnfoldVertical,
 } from "lucide-react";
+import { ReactNode } from "react";
 
 const AVAILABLE_COMPONENTS: {
   type: PageComponent["type"];
   label: string;
   description: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }[] = [
   {
     type: "header",
@@ -115,7 +116,7 @@ function PaletteItem({
   type: PageComponent["type"];
   label: string;
   description: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   onAdd: (type: PageComponent["type"]) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({

@@ -4,7 +4,7 @@ import { PageComponent } from "@/types/layout";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Eye, EyeOff, GripVertical, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { ReactNode, useRef } from "react";
 
 export default function BuilderBlock({
   component,
@@ -19,7 +19,7 @@ export default function BuilderBlock({
   onSelectAction: (id: string) => void;
   onToggleVisibleAction: (id: string) => void;
   onRemoveAction: (id: string) => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const {
     attributes,

@@ -33,7 +33,7 @@ import { Menu } from "@/types/menu";
 import { WeeklyHours } from "@/types/shared";
 import { Dispatch, SetStateAction, useState, useTransition } from "react";
 import { toast } from "sonner";
-import HoursField from "../../settings/_components/HoursField";
+import HoursField from "../../../settings/_components/HoursField";
 import LocationPicker from "./LocationPicker";
 
 export default function MenuSettingsDrawer({

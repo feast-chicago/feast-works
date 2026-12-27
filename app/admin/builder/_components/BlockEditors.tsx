@@ -11,6 +11,7 @@ import {
   Social,
   Text,
 } from "@/types/layout";
+import { ReactNode } from "react";
 import BackgroundColorSettings from "./_settings/_shared/BackgroundColorSettings";
 import BorderSettings from "./_settings/_shared/BorderSettings";
 import SpacingSettings from "./_settings/_shared/SpacingSettings";
@@ -22,7 +23,7 @@ import SocialSettings from "./_settings/SocialSettings";
 import TextSettings from "./_settings/TextSettings";
 
 type BaseEditorProps<T extends BaseProps> = {
-  children: React.ReactNode;
+  children: ReactNode;
   business: Business;
   props: T;
   onChangeAction: (props: T) => void;

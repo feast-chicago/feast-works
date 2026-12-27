@@ -20,6 +20,7 @@ import NextImage from "next/image";
 import {
   CSSProperties,
   HTMLAttributeAnchorTarget,
+  ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -611,7 +612,7 @@ export function Block({
   component: PageComponent;
   theme?: Theme;
   onChangeAction?: (newProps: PageComponent["props"]) => void;
-  fallback?: React.ReactNode; // shown for types with no block yet
+  fallback?: ReactNode; // shown for types with no block yet
 }) {
   const shared = { theme, onChangeAction };
   switch (component.type) {

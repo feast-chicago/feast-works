@@ -1,9 +1,10 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "next-themes";
+import { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "./tooltip";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider>
       <ThemeProvider
