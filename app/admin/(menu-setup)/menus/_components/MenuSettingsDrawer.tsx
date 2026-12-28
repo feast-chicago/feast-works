@@ -102,7 +102,6 @@ export default function MenuSettingsDrawer({
             Edit menu settings
           </DrawerTitle>
         </DrawerHeader>
-        {/*<span className="flex flex-col gap-5 no-scrollbar overflow-y-auto px-5 py-0">*/}
         {/* Name */}
         <Field>
           <FieldLabel htmlFor="menu-name" className="text-base font-bold">

@@ -61,7 +61,7 @@ export default function MenuCard({ menu }: { menu: Menu }) {
 
         <span className="min-w-21 flex gap-1 ml-auto">
           <Button size="icon" asChild>
-            <Link href={`/admin/menu/${id}`}>
+            <Link href={`/admin/menus/${id}`}>
               <Pencil />
             </Link>
           </Button>

@@ -1,9 +1,7 @@
 import { getBusiness } from "@/actions/business";
-import ResponsiveDialog from "@/components/ResponsiveDialog";
 import { auth } from "@clerk/nextjs/server";
-import { BookOpenText, Plus } from "lucide-react";
+import { BookOpenText } from "lucide-react";
 import { redirect } from "next/navigation";
-import AddMenuForm from "./_components/AddMenuForm";
 import MenuCard from "./_components/MenuCard";
 
 export default async function MenuPage() {
@@ -20,21 +18,6 @@ export default async function MenuPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <span className="flex items-center justify-between">
-        <h1 className="font-secondary text-4xl">Menus</h1>
-        <ResponsiveDialog
-          title="Add menu"
-          openTrigger={{
-            children: (
-              <>
-                <Plus /> Add menu
-              </>
-            ),
-          }}
-        >
-          <AddMenuForm business={business} />
-        </ResponsiveDialog>
-      </span>
       {menus && menus.length > 0 ? (
         <>
           {menus.map((menu) => (

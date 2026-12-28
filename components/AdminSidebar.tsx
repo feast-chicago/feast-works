@@ -53,7 +53,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 export function AdminSidebarContainer({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
@@ -123,34 +123,42 @@ function AdminSidebar({ isSidebarOpen }: { isSidebarOpen: boolean }) {
           <SidebarMenu>
             {NAV_ITEMS.map(({ label, href, icon, subItems }, i) => {
               // Highlight items without subitems as usual.
-              // Highlight items with subitems if the sidebar is closed,
-              // or the subitems themselves if the sidebar is open.
+              // Highlight items with subitems or the subitems themselves if the collapsible list is open.
               const className =
-                pathname === href && (!subItems || (subItems && !isSidebarOpen))
+                pathname === href &&
+                (!subItems || (subItems && !open))
                   ? "border bg-sidebar-accent border-sidebar-accent-foreground text-sidebar-accent-foreground"
                   : "border border-transparent";
 
-              const sidebarMenuItem = (
-                <SidebarMenuItem key={i}>
-                  {subItems && isSidebarOpen ? (
-                    <SidebarMenuButton className={className}>
+              const sidebarMenuButton =
+                subItems && isSidebarOpen ? (
+                  <SidebarMenuButton className={className}>
+                    {icon}
+                    <span className="font-medium">{label}</span>
+                    <ChevronRight
+                      className={`ml-auto transition-transform duration-200 ${open ? "rotate-90" : "rotate-0"}`}
+                    />
+                  </SidebarMenuButton>
+                ) : (
+                  <SidebarMenuButton asChild className={className}>
+                    <Link href={href}>
                       {icon}
                       <span className="font-medium">{label}</span>
-                      <ChevronRight
-                        className={`ml-auto transition-transform duration-200 ${open ? "rotate-90" : "rotate-0"}`}
-                      />
-                    </SidebarMenuButton>
-                  ) : (
-                    <SidebarMenuButton asChild className={className}>
-                      <Link href={href}>
-                        {icon}
-                        <span className="font-medium">{label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  )}
-                </SidebarMenuItem>
+                    </Link>
+                  </SidebarMenuButton>
+                );
+              const tooltipMenuButton = (
+                <Tooltip key={i}>
+                  <TooltipTrigger asChild>{sidebarMenuButton}</TooltipTrigger>
+                  <TooltipContent side={isMobile ? "top" : "right"}>
+                    {label}
+                  </TooltipContent>
+                </Tooltip>
               );
-              const tooltipComponent = (
+              const sidebarMenuItem = (
+                <SidebarMenuItem key={i}>{sidebarMenuButton}</SidebarMenuItem>
+              );
+              const tooltipMenuItem = (
                 <Tooltip key={i}>
                   <TooltipTrigger asChild>{sidebarMenuItem}</TooltipTrigger>
                   <TooltipContent side={isMobile ? "top" : "right"}>
@@ -163,8 +171,8 @@ function AdminSidebar({ isSidebarOpen }: { isSidebarOpen: boolean }) {
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       {!isMobile && !isSidebarOpen
-                        ? tooltipComponent
-                        : sidebarMenuItem}
+                        ? tooltipMenuButton
+                        : sidebarMenuButton}
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       {subItems && (
@@ -193,7 +201,7 @@ function AdminSidebar({ isSidebarOpen }: { isSidebarOpen: boolean }) {
                 </Collapsible>
               );
 
-              if (!isMobile && !isSidebarOpen) return tooltipComponent;
+              if (!isMobile && !isSidebarOpen) return tooltipMenuItem;
               else if (subItems) return collapsibleComponent;
               else return sidebarMenuItem;
             })}
